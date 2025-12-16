@@ -1,0 +1,2592 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>CMS Tag Manager</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Oxygen, Ubuntu, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        position: relative;
+        max-width: 400px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        padding: 30px;
+      }
+
+      .header-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+      }
+
+      .logo-container {
+        text-align: center;
+        flex-grow: 1;
+      }
+
+      .radix-logo {
+        width: 150px;
+        height: 60px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .radix-logo svg {
+        width: 100%;
+        height: 100%;
+      }
+
+      .form-group {
+        margin-bottom: 25px;
+      }
+
+      .search-container {
+        position: relative;
+        margin-bottom: 10px;
+      }
+
+      .search-input {
+        width: 100%;
+        padding: 10px 35px 10px 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        font-size: 14px;
+        transition: all 0.3s ease;
+      }
+
+      .search-input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+
+      .search-icon {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #999;
+        pointer-events: none;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 10px;
+        color: #333;
+        font-weight: 600;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      select {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        font-size: 16px;
+        background: white;
+        transition: all 0.3s ease;
+        appearance: none;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+        background-size: 20px;
+        padding-right: 40px;
+      }
+
+      select:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+
+      select:disabled {
+        background-color: #f5f5f5;
+        cursor: not-allowed;
+      }
+
+      .device-count {
+        font-size: 12px;
+        color: #6c757d;
+        margin-top: 5px;
+      }
+
+      .settings-btn {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: white;
+        border: 2px solid #667eea;
+        color: #667eea;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .settings-btn:hover {
+        background: #667eea;
+        color: white;
+        transform: rotate(45deg);
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        animation: fadeIn 0.3s;
+      }
+
+      .modal.show {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .modal-content {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        width: 90%;
+        max-width: 400px;
+        animation: slideIn 0.3s;
+      }
+
+      .modal-header {
+        margin-bottom: 20px;
+      }
+
+      .modal-title {
+        font-size: 20px;
+        font-weight: bold;
+        color: #333;
+      }
+
+      .modal-close {
+        float: right;
+        font-size: 24px;
+        font-weight: bold;
+        color: #999;
+        cursor: pointer;
+        line-height: 20px;
+      }
+
+      .modal-close:hover {
+        color: #333;
+      }
+
+      .modal-reset {
+        font-size: 15px;
+        color: #999;
+        cursor: pointer;
+        line-height: 30px;
+      }
+
+      .modal-reset:hover {
+        color: #333;
+      }
+      .modal-body {
+        margin: 20px 0;
+      }
+
+      .modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      .input-group {
+        margin-bottom: 15px;
+      }
+
+      .input-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #333;
+      }
+
+      .input-group input {
+        width: 100%;
+        padding: 10px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 14px;
+        transition: all 0.3s ease;
+      }
+
+      .input-group input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+
+      .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-secondary {
+        background: #e0e0e0;
+        color: #333;
+      }
+
+      .btn-secondary:hover {
+        background: #d0d0d0;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateY(-20px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .current-tags {
+        margin-top: 10px;
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+        min-height: 40px;
+      }
+
+      .current-tags-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #6c757d;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 5px;
+      }
+
+      .tag-badge {
+        display: inline-block;
+        padding: 4px 8px;
+        margin: 2px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 500;
+      }
+
+      .no-tags {
+        color: #999;
+        font-style: italic;
+        font-size: 13px;
+      }
+
+      .cms-section {
+        margin-top: 30px;
+      }
+
+      .cms-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr); /* 2 columns by default */
+        gap: 15px;
+        margin-top: 15px;
+      }
+
+      /* Responsive adjustments */
+      @media (min-width: 600px) {
+        .cms-grid {
+          grid-template-columns: repeat(
+            3,
+            1fr
+          ); /* 3 columns on medium+ screens */
+        }
+      }
+
+      @media (max-width: 480px) {
+        .cms-grid {
+          grid-template-columns: 1fr; /* Single column on very small screens */
+        }
+      }
+
+      .cms-option {
+        position: relative;
+        cursor: pointer;
+        transition: transform 0.3s ease;
+      }
+
+      .cms-option:hover {
+        transform: translateY(-5px);
+      }
+
+      .cms-option input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+      }
+
+      .cms-logo {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 60px; /* Reduced from 80px */
+        border: 3px solid #e0e0e0;
+        border-radius: 15px;
+        background: white;
+        transition: all 0.3s ease;
+        font-weight: bold;
+        font-size: 13px; /* Reduced from 14px */
+        text-align: center;
+        padding: 8px; /* Reduced from 10px */
+        cursor: pointer;
+      }
+
+      .cms-logo img {
+        max-height: 40px; /* Limit logo height */
+        max-width: 90%; /* Leave some padding */
+        object-fit: contain;
+      }
+
+      .cms-option input[type="radio"]:checked + .cms-logo {
+        border-color: #667eea;
+        background: linear-gradient(
+          135deg,
+          rgba(102, 126, 234, 0.1) 0%,
+          rgba(118, 75, 162, 0.1) 100%
+        );
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+      }
+
+      .step-label {
+        margin-top: 25px;
+        margin-bottom: 10px;
+      }
+
+      .step-label label {
+        display: block;
+        margin-bottom: 0;
+        color: #333;
+        font-weight: 600;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .apply-btn {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        margin-top: 15px;
+      }
+
+      .apply-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+      }
+
+      .apply-btn:active {
+        transform: translateY(0);
+      }
+
+      .apply-btn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+
+      .fire-alarm-btn {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(244, 67, 54, 0.4);
+        margin-top: 15px;
+      }
+
+      .fire-alarm-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(244, 67, 54, 0.5);
+      }
+
+      .fire-alarm-btn:active {
+        transform: translateY(0);
+      }
+
+      .fire-alarm-btn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+
+      .welcome-btn {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+        margin-top: 15px;
+      }
+
+      .welcome-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(76, 175, 80, 0.5);
+      }
+
+      .welcome-btn:active {
+        transform: translateY(0);
+      }
+
+      .welcome-btn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+
+      .checkin-btn {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(255, 152, 0, 0.4);
+        margin-top: 15px;
+      }
+
+      .checkin-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(255, 152, 0, 0.5);
+      }
+
+      .checkin-btn:active {
+        transform: translateY(0);
+      }
+
+      .checkin-btn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+
+      .toast-btn {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, #9c27b0 0%, #7b1fa2 100%);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(156, 39, 176, 0.4);
+        margin-top: 15px;
+      }
+
+      .toast-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(156, 39, 176, 0.5);
+      }
+
+      .toast-btn:active {
+        transform: translateY(0);
+      }
+
+      .toast-btn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+
+      .checkout-btn {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(33, 150, 243, 0.4);
+        margin-top: 15px;
+      }
+
+      .checkout-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(33, 150, 243, 0.5);
+      }
+
+      .checkout-btn:active {
+        transform: translateY(0);
+      }
+
+      .checkout-btn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+
+      .status-message {
+        margin-top: 20px;
+        padding: 12px;
+        border-radius: 10px;
+        text-align: center;
+        font-weight: 500;
+        display: none;
+      }
+
+      .status-message.success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+      }
+
+      .status-message.error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+      }
+
+      .status-message.loading {
+        background: #d1ecf1;
+        color: #0c5460;
+        border: 1px solid #bee5eb;
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      .loading {
+        animation: pulse 1.5s infinite;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header-container">
+        <!-- Settings Button -->
+        <button class="settings-btn" onclick="openSettings()" title="Settings">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="12" cy="12" r="3"></circle>
+            <path
+              d="M12 1v6m0 6v6m4.22-13.22l4.24 4.24M1.54 1.54l4.24 4.24M20.46 20.46l-4.24-4.24M1.54 20.46l4.24-4.24M21 12h-6m-6 0H3"
+            ></path>
+          </svg>
+        </button>
+        <div class="logo-container">
+          <div class="radix-logo">
+            <img
+              src="logos/logo_dark.png"
+              alt="Radix"
+              style="max-height: 100%; max-width: 100%; object-fit: contain"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="deviceSearch">Step 1: Choose Target Device</label>
+        <div class="search-container">
+          <input
+            value=""
+            type="search"
+            id="deviceSearch"
+            name="device-search-nocomplete"
+            class="search-input"
+            placeholder="Type to search devices..."
+            onkeyup="searchDevices()"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            data-lpignore="true"
+            data-form-type="other"
+            role="searchbox"
+            aria-label="Device search field"
+          />
+          <span class="search-icon">🔍</span>
+        </div>
+        <select id="deviceSelect" disabled onchange="showDeviceTags()">
+          <option value="">Loading devices...</option>
+        </select>
+        <div class="device-count" id="deviceCount"></div>
+        <div class="current-tags" id="currentTags" style="display: none">
+          <div class="current-tags-label">Current Tags:</div>
+          <div id="tagsContainer"></div>
+        </div>
+      </div>
+
+      <div class="cms-section">
+        <label>Step 2: Select Content Management System</label>
+        <div class="cms-grid" id="cmsGrid">
+          <div class="cms-option" data-cms="radix">
+            <input type="radio" id="radix" name="cms" value="radix" />
+            <label for="radix" class="cms-logo">
+              <img src="logos/logo_dark.png" alt="Radix" />
+            </label>
+          </div>
+          <div class="cms-option" data-cms="radix2">
+            <input type="radio" id="radix2" name="cms" value="radix2" />
+            <label
+              for="radix2"
+              class="cms-logo"
+              style="
+                background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+              "
+            >
+              <img src="logos/logo_dark.png" alt="Radix 2" />
+            </label>
+          </div>
+          <div class="cms-option" data-cms="radix3">
+            <input type="radio" id="radix3" name="cms" value="radix3" />
+            <label
+              for="radix3"
+              class="cms-logo"
+              style="
+                background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+              "
+            >
+              <img src="logos/logo_dark.png" alt="Radix 3" />
+            </label>
+          </div>
+          <div class="cms-option" data-cms="strong">
+            <input type="radio" id="strong" name="cms" value="strong" />
+            <label for="strong" class="cms-logo">
+              <img src="logos/Logo_RVB.png" alt="Strong" />
+            </label>
+          </div>
+          <div class="cms-option" data-cms="telev8">
+            <input type="radio" id="telev8" name="cms" value="telev8" />
+            <label for="telev8" class="cms-logo">
+              <img src="logos/TELEV8_Logo.jpg" alt="Telev8" />
+            </label>
+          </div>
+          <div class="cms-option" data-cms="hoteza">
+            <input type="radio" id="hoteza" name="cms" value="hoteza" />
+            <label for="hoteza" class="cms-logo">
+              <img src="logos/hoteza.png" alt="Hoteza" />
+            </label>
+          </div>
+          <div class="cms-option" data-cms="airwave">
+            <input type="radio" id="airwave" name="cms" value="airwave" />
+            <label for="airwave" class="cms-logo">
+              <img src="logos/airwave.png" alt="Airwave" />
+            </label>
+          </div>
+          <div class="cms-option" data-cms="edison">
+            <input type="radio" id="edison" name="cms" value="edison" />
+            <label for="edison" class="cms-logo">
+              <img src="logos/edisoninteractive.png" alt="Edison Interactive" />
+            </label>
+          </div>
+          <div class="cms-option" data-cms="novisign">
+            <input type="radio" id="novisign" name="cms" value="novisign" />
+            <label for="novisign" class="cms-logo">
+              <img
+                src="logos/NoviSign_logo_notext_799x305px.jpg"
+                alt="Novisign"
+              />
+            </label>
+          </div>
+        </div>
+        <div
+          style="
+            margin-top: 10px;
+            font-size: 12px;
+            color: #999;
+            text-align: center;
+            font-style: italic;
+          "
+        >
+          Tip: Click a selected CMS to deselect it. Apply with no selection
+          removes tags (all tags or CMS tags based on settings).
+        </div>
+        <button
+          class="apply-btn"
+          onclick="applyTags()"
+          style="margin-top: 20px"
+        >
+          Apply CMS
+        </button>
+      </div>
+
+      <div class="step-label">
+        <label>Step 3: Other Actions</label>
+      </div>
+
+      <button class="welcome-btn" onclick="sendWelcomeMessage()">
+        Welcome Message
+      </button>
+      <button class="checkin-btn" onclick="openCheckinDialog()">
+        Guest Check-in
+      </button>
+      <button class="checkout-btn" onclick="sendCheckout()">
+        Guest Checkout
+      </button>
+      <button class="toast-btn" onclick="openToastDialog()">
+        Show Toast
+      </button>
+      <button class="fire-alarm-btn" onclick="sendFireAlarm()">
+        Fire Alarm
+      </button>
+
+      <div id="statusMessage" class="status-message"></div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <span class="modal-close" onclick="closeSettings()">&times;</span>
+          <h2 class="modal-title">Settings</h2>
+        </div>
+        <div class="modal-body">
+          <div class="input-group">
+            <label for="productionUrlInput">Production URL</label>
+            <input
+              type="text"
+              id="productionUrlInput"
+              placeholder="Enter production URL (e.g., https://visomdm.com)"
+            />
+            <small style="color: #666; font-size: 12px"
+              >Override the backend URL for testing</small
+            >
+          </div>
+          <div class="input-group">
+            <label for="usernameInput">Username</label>
+            <input
+              type="text"
+              id="usernameInput"
+              placeholder="Enter username (e.g., admin)"
+            />
+            <small style="color: #666; font-size: 12px">Default: admin</small>
+          </div>
+          <div class="input-group">
+            <label for="accountInput">Account</label>
+            <input
+              type="text"
+              id="accountInput"
+              placeholder="Enter account (e.g., qa, prod)"
+            />
+            <small style="color: #666; font-size: 12px"
+              >Will be used as: [username]@[account]</small
+            >
+          </div>
+          <div class="input-group">
+            <label for="passwordInput">Password</label>
+            <input
+              type="password"
+              id="passwordInput"
+              placeholder="Enter password"
+            />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <span class="modal-reset" onclick="resetSettings()">⟲ Reset</span>
+
+          <button class="btn btn-secondary" onclick="closeSettings()">
+            Cancel
+          </button>
+          <button class="btn btn-primary" onclick="saveSettings()">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Check-in Modal -->
+    <div id="checkinModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <span class="modal-close" onclick="closeCheckinDialog()"
+            >&times;</span
+          >
+          <h2 class="modal-title">Guest Check-in</h2>
+        </div>
+        <div class="modal-body">
+          <div class="input-group">
+            <label for="guestNameInput">Guest Name</label>
+            <input
+              type="text"
+              id="guestNameInput"
+              placeholder="Enter guest name"
+              autocomplete="off"
+            />
+          </div>
+          <div class="input-group">
+            <label for="roomNumberInput">Room Number</label>
+            <input
+              type="text"
+              id="roomNumberInput"
+              placeholder="Enter room number"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeCheckinDialog()">
+            Cancel
+          </button>
+          <button class="btn btn-primary" onclick="confirmCheckin()">
+            Check-in
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Modal -->
+    <div id="toastModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <span class="modal-close" onclick="closeToastDialog()">&times;</span>
+          <h2 class="modal-title">Show Toast</h2>
+        </div>
+        <div class="modal-body">
+          <div class="input-group">
+            <label for="toastTitleInput">Title</label>
+            <input
+              type="text"
+              id="toastTitleInput"
+              placeholder="Enter toast title"
+              value="Notification"
+              autocomplete="off"
+            />
+          </div>
+          <div class="input-group">
+            <label for="toastTextInput">Message</label>
+            <input
+              type="text"
+              id="toastTextInput"
+              placeholder="Enter toast message"
+              value="This is a test message"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeToastDialog()">
+            Cancel
+          </button>
+          <button class="btn btn-primary" onclick="confirmToast()">
+            Send Toast
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ====================================
+      // EASY CONFIGURATION SECTION - CHANGE THESE VALUES
+      // ====================================
+
+      // Default configuration (fallback values)
+      const DEFAULT_CONFIG = {
+        // Default credentials (fallback if not set in settings)
+        // productionDomain: "https://visomdm.com",
+        // defaultUsername: "admin",
+        // defaultAccount: "qa",
+        // defaultPassword: "*a@))KA1",
+        // enabledCMS: ["radix", "strong", "telev8", "hoteza", "airwave", "edison", "novisign"],
+        // productionDomain: "https://moka.visomdm.com",
+        // defaultUsername: "admin",
+        // defaultAccount: "moka",
+        // defaultPassword: "Q&VPu37Kd#rL",
+        // enabledCMS: ["radix", "radix2", "radix3", "telev8", "novisign"],
+        // productionDomain: "https://skyworth.visomdm.com",
+        // defaultUsername: "support@radix-int.com",
+        // defaultAccount: "skyworth",
+        // defaultPassword: "8A200ka!",
+        // enabledCMS: ["radix", "strong", "telev8", "hoteza", "airwave", "edison", "novisign"],
+        // productionDomain: "https://ibc.stage.devrdx.com",
+        // productionDomain: "https://kostya.devrdx.com",
+        productionDomain: "https://radix-mdm.visomdm.com",
+        defaultUsername: "admin",
+        defaultAccount: "qa",
+        defaultPassword: "8A200ka!",
+        enabledCMS: [
+          "radix",
+          "radix2",
+          "radix3",
+          "strong",
+          "telev8",
+          "hoteza",
+          "airwave",
+          "edison",
+          "novisign",
+        ],
+
+        devDomain: "http://localhost:3000/api", // Use proxy to bypass CORS
+
+        // Tag Management Behavior
+        removeExistingTags: false, // Set to false to add CMS tag to existing tags (instead of replacing all)
+
+        // CMS Tags - Change these tag names as needed
+        // radix2 and radix3 are additional Radix CMS options with _2 and _3 suffixes
+        cmsTags: {
+          radix: "cms_radix",
+          radix2: "cms_radix_2", // Second Radix CMS option (light blue background)
+          radix3: "cms_radix_3", // Third Radix CMS option (light green background)
+          strong: "cms_strong",
+          telev8: "cms_telev8",
+          hoteza: "cms_hoteza",
+          airwave: "cms_airwave",
+          edison: "cms_edison",
+          novisign: "cms_novisign",
+        },
+
+        // ====================================
+        // DEVICE LOADING SETTINGS
+        // ====================================
+
+        pageSize: 50, // Number of devices to load at once
+        searchDelay: 300, // Milliseconds to wait before searching
+
+        // ====================================
+        // DEBUG SETTINGS
+        // ====================================
+
+        showCurrentTags: false, // Set to true to show current tags for debugging
+        enableDebugLogging: false, // Set to true to enable debug console messages
+      };
+
+      // Load configuration from localStorage with fallback to defaults
+      function loadConfig() {
+        try {
+          const savedConfig = localStorage.getItem("cms_config");
+          if (savedConfig) {
+            const parsed = JSON.parse(savedConfig);
+            // Merge saved config with defaults (preserves new defaults if config schema changes)
+            return { ...DEFAULT_CONFIG, ...parsed };
+          }
+        } catch (error) {
+          console.warn("Failed to load config from localStorage:", error);
+        }
+        return { ...DEFAULT_CONFIG };
+      }
+
+      // Save configuration to localStorage
+      function saveConfig(config) {
+        try {
+          // Only save the configurable parts (not computed properties)
+          const configToSave = { ...config };
+          delete configToSave.baseUrl; // Remove computed property
+          localStorage.setItem("cms_config", JSON.stringify(configToSave));
+          console.log("Configuration saved to localStorage");
+        } catch (error) {
+          console.error("Failed to save config to localStorage:", error);
+        }
+      }
+
+      // Initialize CONFIG from localStorage
+      const CONFIG = loadConfig();
+
+      // Add computed baseUrl property
+      Object.defineProperty(CONFIG, "baseUrl", {
+        get: function () {
+          const hostname = window.location.hostname;
+          const isDev =
+            hostname === "localhost" ||
+            hostname === "127.0.0.1" ||
+            (hostname.endsWith(".devrdx.com") &&
+              !hostname.endsWith(".stage.devrdx.com"));
+          return isDev
+            ? this.devDomain // Development: use devDomain
+            : this.productionDomain; // Production: use configured domain
+        },
+      });
+
+      // ====================================
+      // CONFIGURATION MANAGEMENT HELPERS
+      // ====================================
+
+      // Expose config management functions to browser console for easy configuration
+      window.CMS_CONFIG = {
+        // View current configuration
+        get: () => {
+          console.log("Current CONFIG:", CONFIG);
+          return CONFIG;
+        },
+
+        // Update specific config values
+        set: (key, value) => {
+          if (key.includes(".")) {
+            // Handle nested properties like 'fireAlarm.repositoryItemId'
+            const keys = key.split(".");
+            let obj = CONFIG;
+            for (let i = 0; i < keys.length - 1; i++) {
+              if (!obj[keys[i]]) obj[keys[i]] = {};
+              obj = obj[keys[i]];
+            }
+            obj[keys[keys.length - 1]] = value;
+          } else {
+            CONFIG[key] = value;
+          }
+          saveConfig(CONFIG);
+          console.log(`Updated ${key} =`, value);
+
+          // If CMS visibility was changed, apply it immediately
+          if (key === "enabledCMS") {
+            applyCMSVisibility();
+          }
+
+          return CONFIG;
+        },
+
+        // Reset to default configuration
+        reset: () => {
+          localStorage.removeItem("cms_config");
+          console.log(
+            "Configuration reset to defaults. Please reload the page."
+          );
+        },
+
+        // Export configuration (for backup)
+        export: () => {
+          const configStr = JSON.stringify(CONFIG, null, 2);
+          console.log("Configuration backup:");
+          console.log(configStr);
+          return configStr;
+        },
+
+        // Import configuration (from backup)
+        import: (configStr) => {
+          try {
+            const newConfig = JSON.parse(configStr);
+            Object.assign(CONFIG, newConfig);
+            saveConfig(CONFIG);
+            console.log("Configuration imported successfully");
+            return CONFIG;
+          } catch (error) {
+            console.error("Failed to import configuration:", error);
+          }
+        },
+
+        // Quick config presets
+        presets: {
+          // Development preset
+          dev: () => {
+            CONFIG.showCurrentTags = true;
+            CONFIG.enableDebugLogging = true;
+            CONFIG.pageSize = 10;
+            CONFIG.searchDelay = 100;
+            saveConfig(CONFIG);
+            console.log("Development preset applied");
+          },
+
+          // Production preset
+          prod: () => {
+            CONFIG.showCurrentTags = false;
+            CONFIG.enableDebugLogging = false;
+            CONFIG.pageSize = 50;
+            CONFIG.searchDelay = 300;
+            saveConfig(CONFIG);
+            console.log("Production preset applied");
+          },
+        },
+      };
+
+      console.log(
+        "🔧 Configuration management available via window.CMS_CONFIG"
+      );
+      console.log("Examples:");
+      console.log("  CMS_CONFIG.get() - View current config");
+      console.log('  CMS_CONFIG.set("pageSize", 100) - Set page size');
+      console.log(
+        '  CMS_CONFIG.set("enableDebugLogging", true) - Enable debug logs'
+      );
+      console.log('  CMS_CONFIG.set("defaultUsername", "user") - Set username');
+      console.log(
+        '  CMS_CONFIG.set("defaultAccount", "production") - Set account'
+      );
+      console.log(
+        '  CMS_CONFIG.set("defaultPassword", "newpass") - Set password'
+      );
+      console.log(
+        '  CMS_CONFIG.set("productionDomain", "https://api.example.com") - Set production URL'
+      );
+      console.log(
+        '  CMS_CONFIG.set("fireAlarm.repositoryItemId", "new-id") - Set nested property'
+      );
+      console.log(
+        '  CMS_CONFIG.set("enabledCMS", ["radix", "strong"]) - Show only specific CMS options'
+      );
+      console.log("  CMS_CONFIG.presets.dev() - Apply development settings");
+      console.log("  CMS_CONFIG.reset() - Reset all settings to defaults");
+
+      // ====================================
+      // END OF CONFIGURATION SECTION
+      // ====================================
+
+      // Global variables
+      let allDevices = [];
+      let searchTimeout = null;
+      let currentSearchController = null; // For cancelling ongoing requests
+      let deviceTagsMap = {}; // Store device tags for reference
+      let jwtToken = null; // Store JWT token
+      let refreshToken = null; // Store refresh token
+
+      // Debug logging helper
+      function debugLog(...args) {
+        if (CONFIG.enableDebugLogging) {
+          console.log("[CMS DEBUG]", ...args);
+        }
+      }
+
+      // Get credentials from CONFIG (which loads from localStorage)
+      function getCredentials() {
+        const username = CONFIG.defaultUsername;
+
+        return {
+          username: `${username}@${CONFIG.defaultAccount}`,
+          password: CONFIG.defaultPassword,
+          account: CONFIG.defaultAccount,
+          rawUsername: CONFIG.defaultUsername, // Keep original for display
+        };
+      }
+
+      // Get JWT token by logging in
+      async function getJWTToken() {
+        const creds = getCredentials();
+
+        try {
+          const loginPayload = {
+            username: creds.username,
+            password: creds.password,
+          };
+
+          const response = await fetch(
+            `${CONFIG.baseUrl}/rest/login/getjwttoken`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "Cache-Control": "no-cache",
+                Pragma: "no-cache",
+              },
+              body: JSON.stringify(loginPayload),
+            }
+          );
+
+          if (!response.ok) {
+            throw new Error(`Login failed: ${response.status}`);
+          }
+
+          const data = await response.json();
+          console.log("JWT Login response:", data);
+
+          if (data.result === "SUCCESS" && data.data.token) {
+            jwtToken = data.data.token;
+            refreshToken = data.data.refreshToken;
+            console.log("JWT token obtained successfully");
+            return jwtToken;
+          } else {
+            throw new Error(`Login failed: ${data.message || "Unknown error"}`);
+          }
+        } catch (error) {
+          console.error("JWT login error:", error);
+          throw error;
+        }
+      }
+
+      // Refresh JWT token using refresh token (without re-login)
+      async function refreshJwtToken() {
+        if (!refreshToken) {
+          // No refresh token, do full login
+          return await getJWTToken();
+        }
+
+        try {
+          const creds = getCredentials();
+          const response = await fetch(
+            `${CONFIG.baseUrl}/rest/login/refreshjwt`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "Cache-Control": "no-cache",
+                Pragma: "no-cache",
+              },
+              body: JSON.stringify({
+                refreshToken: refreshToken,
+                userName: creds.username,
+              }),
+            }
+          );
+
+          if (!response.ok) {
+            // Refresh failed, fall back to full re-login
+            console.log("Refresh failed, re-logging in...");
+            return await getJWTToken();
+          }
+
+          const data = await response.json();
+          if (data.data?.token) {
+            jwtToken = data.data.token;
+            console.log("JWT token refreshed successfully");
+            return jwtToken;
+          } else {
+            return await getJWTToken();
+          }
+        } catch (error) {
+          console.error("Refresh error, falling back to login:", error);
+          return await getJWTToken();
+        }
+      }
+
+      // Helper function to make authenticated requests with token refresh
+      async function makeAuthenticatedRequest(url, options = {}) {
+        // If no token, try to get one first
+        if (!jwtToken) {
+          await getJWTToken();
+        }
+
+        // Add JWT header
+        const headers = {
+          Authorization: `Bearer ${jwtToken}`,
+          "Content-Type": "application/json",
+          "Cache-Control": "no-cache",
+          Pragma: "no-cache",
+          ...options.headers,
+        };
+
+        try {
+          const response = await fetch(url, {
+            ...options,
+            headers,
+          });
+
+          if (response.status === 401 || response.status === 403) {
+            // Token is expired, try to refresh it
+            console.log("Token expired, refreshing...");
+            await refreshJwtToken();
+
+            // Retry the request with new token
+            const retryHeaders = {
+              ...headers,
+              Authorization: `Bearer ${jwtToken}`,
+            };
+
+            const retryResponse = await fetch(url, {
+              ...options,
+              headers: retryHeaders,
+            });
+
+            return retryResponse;
+          }
+
+          return response;
+        } catch (error) {
+          throw error;
+        }
+      }
+
+      // Settings modal functions
+      function openSettings() {
+        const modal = document.getElementById("settingsModal");
+        const usernameInput = document.getElementById("usernameInput");
+        const accountInput = document.getElementById("accountInput");
+        const passwordInput = document.getElementById("passwordInput");
+        const productionUrlInput =
+          document.getElementById("productionUrlInput");
+
+        // Load current values from CONFIG
+        usernameInput.value = CONFIG.defaultUsername;
+        accountInput.value = CONFIG.defaultAccount;
+        passwordInput.value = CONFIG.defaultPassword;
+        productionUrlInput.value = CONFIG.productionDomain;
+
+        modal.classList.add("show");
+      }
+
+      function closeSettings() {
+        const modal = document.getElementById("settingsModal");
+        modal.classList.remove("show");
+      }
+
+      function resetSettings() {
+        // Confirm before resetting
+        if (
+          !confirm(
+            "Are you sure you want to reset all settings to defaults? This will clear all saved configurations."
+          )
+        ) {
+          return;
+        }
+
+        // Clear localStorage
+        localStorage.removeItem("cms_config");
+
+        // Reset CONFIG to defaults
+        const resetConfig = { ...DEFAULT_CONFIG };
+        Object.keys(resetConfig).forEach((key) => {
+          CONFIG[key] = resetConfig[key];
+        });
+
+        // Update the UI with default values
+        const usernameInput = document.getElementById("usernameInput");
+        const accountInput = document.getElementById("accountInput");
+        const passwordInput = document.getElementById("passwordInput");
+        const productionUrlInput =
+          document.getElementById("productionUrlInput");
+
+        usernameInput.value = DEFAULT_CONFIG.defaultUsername;
+        accountInput.value = DEFAULT_CONFIG.defaultAccount;
+        passwordInput.value = DEFAULT_CONFIG.defaultPassword;
+        productionUrlInput.value = DEFAULT_CONFIG.productionDomain;
+
+        showStatus("Settings reset to defaults", "success");
+      }
+
+      function saveSettings() {
+        const usernameInput = document.getElementById("usernameInput");
+        const accountInput = document.getElementById("accountInput");
+        const passwordInput = document.getElementById("passwordInput");
+        const productionUrlInput =
+          document.getElementById("productionUrlInput");
+
+        const username = usernameInput.value.trim();
+        const account = accountInput.value.trim();
+        const password = passwordInput.value.trim();
+        const productionUrl = productionUrlInput.value.trim();
+
+        // Update CONFIG and save to localStorage
+        if (username) {
+          CONFIG.defaultUsername = username;
+        }
+        if (account) {
+          CONFIG.defaultAccount = account;
+        }
+        if (password) {
+          CONFIG.defaultPassword = password;
+        }
+        if (productionUrl) {
+          CONFIG.productionDomain = productionUrl;
+        }
+
+        // Save the updated configuration
+        saveConfig(CONFIG);
+
+        closeSettings();
+        showStatus("Settings saved. Reloading devices...", "success");
+
+        // Clear JWT tokens since credentials changed
+        jwtToken = null;
+        refreshToken = null;
+
+        // Clear current device selection and tags display
+        const deviceSelect = document.getElementById("deviceSelect");
+        const currentTagsDiv = document.getElementById("currentTags");
+        const deviceSearch = document.getElementById("deviceSearch");
+
+        deviceSelect.value = "";
+        deviceSearch.value = "";
+        if (CONFIG.showCurrentTags) {
+          currentTagsDiv.style.display = "none";
+        }
+        allDevices = [];
+        deviceTagsMap = {};
+
+        // Reinitialize the app properly with new credentials
+        initializeApp();
+      }
+
+      // Close modal when clicking outside
+      window.onclick = function (event) {
+        const settingsModal = document.getElementById("settingsModal");
+        const checkinModal = document.getElementById("checkinModal");
+        const toastModal = document.getElementById("toastModal");
+        if (event.target == settingsModal) {
+          closeSettings();
+        }
+        if (event.target == checkinModal) {
+          closeCheckinDialog();
+        }
+        if (event.target == toastModal) {
+          closeToastDialog();
+        }
+      };
+
+      // Initialize the application
+      async function initializeApp() {
+        const deviceSelect = document.getElementById("deviceSelect");
+        const deviceCount = document.getElementById("deviceCount");
+
+        // Apply CMS visibility configuration
+        applyCMSVisibility();
+
+        try {
+          // Reset UI to loading state
+          deviceSelect.disabled = true;
+          deviceSelect.innerHTML = '<option value="">Connecting...</option>';
+          deviceCount.textContent = "Initializing...";
+
+          // Get JWT token first
+          debugLog("Initializing app, getting JWT token...");
+          await getJWTToken();
+          debugLog("JWT token obtained, loading devices...");
+
+          // Load devices from API
+          await loadDevices();
+        } catch (error) {
+          console.error("Failed to initialize app:", error);
+
+          // Clear any existing tokens on failure
+          jwtToken = null;
+          refreshToken = null;
+
+          // Show clear error state
+          deviceSelect.innerHTML =
+            '<option value="">Authentication failed</option>';
+          deviceSelect.disabled = false;
+
+          if (error.message.includes("Login failed")) {
+            deviceCount.textContent =
+              "Invalid credentials. Please check Settings.";
+            showStatus(
+              "Authentication failed. Please verify your credentials in Settings.",
+              "error"
+            );
+          } else {
+            deviceCount.textContent =
+              "Connection failed. Please check Settings.";
+            showStatus(`Connection error: ${error.message}`, "error");
+          }
+        }
+      }
+
+      // Apply CMS visibility based on configuration
+      function applyCMSVisibility() {
+        const cmsOptions = document.querySelectorAll(".cms-option[data-cms]");
+
+        cmsOptions.forEach((option) => {
+          const cmsId = option.dataset.cms;
+          if (CONFIG.enabledCMS.includes(cmsId)) {
+            option.style.display = ""; // Show
+          } else {
+            option.style.display = "none"; // Hide
+          }
+        });
+
+        debugLog("CMS visibility applied. Enabled CMS:", CONFIG.enabledCMS);
+      }
+
+      // Load devices from API
+      async function loadDevices(searchFilter = "") {
+        const deviceSelect = document.getElementById("deviceSelect");
+        const deviceCount = document.getElementById("deviceCount");
+
+        // Cancel any ongoing request
+        if (currentSearchController) {
+          currentSearchController.abort();
+        }
+
+        // Create new AbortController for this request
+        currentSearchController = new AbortController();
+
+        try {
+          deviceSelect.disabled = true;
+          deviceSelect.innerHTML =
+            '<option value="">Loading devices...</option>';
+
+          // Build URL with parameters
+          const params = new URLSearchParams({
+            jtStartIndex: 0,
+            jtPageSize: CONFIG.pageSize,
+            sortcolumn: "hardwareId",
+            sortdirection: "asc",
+            extended: false,
+          });
+
+          if (searchFilter) {
+            params.append("searchfilter", searchFilter);
+          }
+
+          const url = `${CONFIG.baseUrl}/rest/manager/getalldevices?${params}`;
+          debugLog("Loading devices from:", url);
+
+          const response = await makeAuthenticatedRequest(url, {
+            method: "GET",
+            signal: currentSearchController.signal,
+          });
+
+          if (!response.ok) {
+            throw new Error(`Failed to load devices: ${response.status}`);
+          }
+
+          const data = await response.json();
+          debugLog("Devices loaded:", data);
+
+          // Extract devices from response
+          if (data.Result === "OK" && data.Records) {
+            allDevices = data.Records;
+
+            // Store device tags for later use
+            deviceTagsMap = {};
+            allDevices.forEach((device) => {
+              const deviceId =
+                device.hardwareId || device.deviceid || device.id;
+              // Extract tag names from objects with 'name' property
+              const tags = device.tags || [];
+              deviceTagsMap[deviceId] = tags.map((tag) =>
+                typeof tag === "object" && tag.name ? tag.name : tag
+              );
+              debugLog(
+                `Device ${device.label}: tags =`,
+                deviceTagsMap[deviceId]
+              );
+            });
+
+            updateDeviceDropdown(allDevices);
+
+            // Update count
+            const totalCount = data.TotalRecordCount || allDevices.length;
+            deviceCount.textContent = `Found ${allDevices.length} of ${totalCount} devices`;
+
+            if (totalCount > CONFIG.pageSize && !searchFilter) {
+              deviceCount.textContent += ` (showing first ${CONFIG.pageSize})`;
+            }
+          } else {
+            throw new Error("Invalid response format");
+          }
+        } catch (error) {
+          // Handle aborted requests silently
+          if (error.name === "AbortError") {
+            console.log("Request was cancelled");
+            return;
+          }
+
+          console.error("Error loading devices:", error);
+          deviceSelect.innerHTML =
+            '<option value="">Error loading devices</option>';
+
+          // Show specific error messages
+          if (error.message.includes("Authentication failed")) {
+            deviceCount.textContent = error.message;
+          } else if (error.message.includes("Failed to fetch")) {
+            deviceCount.textContent =
+              "CORS error: Open file from a web server, not filesystem";
+          } else {
+            deviceCount.textContent = `Error: ${error.message}`;
+          }
+        } finally {
+          deviceSelect.disabled = false;
+        }
+      }
+
+      // Show tags for selected device
+      function showDeviceTags() {
+        const deviceSelect = document.getElementById("deviceSelect");
+        const currentTagsDiv = document.getElementById("currentTags");
+        const tagsContainer = document.getElementById("tagsContainer");
+
+        // Hide tags if debugging is disabled or no device selected
+        if (!CONFIG.showCurrentTags || !deviceSelect.value) {
+          currentTagsDiv.style.display = "none";
+          return;
+        }
+
+        const deviceId = deviceSelect.value;
+        const tags = deviceTagsMap[deviceId] || [];
+
+        // Show the tags section
+        currentTagsDiv.style.display = "block";
+
+        // Clear previous tags
+        tagsContainer.innerHTML = "";
+
+        if (tags.length === 0) {
+          tagsContainer.innerHTML =
+            '<span class="no-tags">No tags assigned</span>';
+        } else {
+          tags.forEach((tag) => {
+            const tagBadge = document.createElement("span");
+            tagBadge.className = "tag-badge";
+            // Tag should already be a string from our processing
+            tagBadge.textContent = tag;
+            tagsContainer.appendChild(tagBadge);
+          });
+        }
+
+        // Find the selected device to show more info
+        const selectedDevice = allDevices.find(
+          (d) => (d.hardwareId || d.deviceid || d.id) === deviceId
+        );
+        if (selectedDevice) {
+          console.log("Selected device:", selectedDevice.label, "Tags:", tags);
+        }
+      }
+
+      // Update device dropdown with filtered devices
+      function updateDeviceDropdown(devices) {
+        const deviceSelect = document.getElementById("deviceSelect");
+
+        deviceSelect.innerHTML = '<option value="">Choose a device...</option>';
+
+        devices.forEach((device) => {
+          const option = document.createElement("option");
+          const deviceId = device.hardwareId || device.deviceid || device.id;
+          option.value = deviceId;
+
+          // Create a better display format: "ID - Name" or just "ID" if no name
+          const label = device.label || device.name;
+          let displayText;
+
+          if (label && label.trim() !== "") {
+            // Format: "hardwareId - Device Name"
+            displayText = `${deviceId} - ${label}`;
+          } else {
+            // Format: "hardwareId (No Name)" for devices without names
+            displayText = `${deviceId} (No Name)`;
+          }
+
+          option.textContent = displayText;
+          deviceSelect.appendChild(option);
+        });
+
+        deviceSelect.disabled = false;
+      }
+
+      // Search devices with debouncing and request cancellation
+      function searchDevices() {
+        const searchInput = document.getElementById("deviceSearch");
+        const searchTerm = searchInput.value.trim();
+
+        // Clear previous timeout
+        if (searchTimeout) {
+          clearTimeout(searchTimeout);
+        }
+
+        // Cancel any ongoing request immediately when user types
+        if (currentSearchController) {
+          currentSearchController.abort();
+        }
+
+        // Reset current tags display when starting a new search
+        const currentTagsDiv = document.getElementById("currentTags");
+        const deviceSelect = document.getElementById("deviceSelect");
+        if (CONFIG.showCurrentTags) {
+          currentTagsDiv.style.display = "none";
+        }
+        deviceSelect.value = ""; // Clear selection
+
+        // Set new timeout for debouncing
+        searchTimeout = setTimeout(() => {
+          if (searchTerm.length >= 1) {
+            // Search via API
+            loadDevices(searchTerm);
+          } else if (searchTerm.length === 0) {
+            // Load all devices if search is cleared
+            loadDevices();
+          }
+        }, CONFIG.searchDelay);
+      }
+
+      function showStatus(message, type) {
+        const statusEl = document.getElementById("statusMessage");
+        statusEl.textContent = message;
+        statusEl.className = `status-message ${type}`;
+        statusEl.style.display = "block";
+
+        if (type !== "loading") {
+          setTimeout(() => {
+            statusEl.style.display = "none";
+          }, 5000);
+        }
+      }
+
+      async function applyTags() {
+        const deviceSelect = document.getElementById("deviceSelect");
+        const selectedCMS = document.querySelector('input[name="cms"]:checked');
+        const applyBtn = document.querySelector(".apply-btn");
+
+        // Validation
+        if (!deviceSelect.value) {
+          showStatus("Please select a device ID", "error");
+          return;
+        }
+
+        const deviceId = deviceSelect.value;
+
+        // Handle no selection - remove tags only
+        if (!selectedCMS) {
+          try {
+            applyBtn.disabled = true;
+            applyBtn.classList.add("loading");
+            showStatus("Removing tags...", "loading");
+
+            // Get current tags
+            const currentTags = deviceTagsMap[deviceId] || [];
+            debugLog("Current tags for device:", currentTags);
+
+            // Determine which tags to remove based on removeExistingTags flag
+            let tagsToRemove = [];
+            if (CONFIG.removeExistingTags) {
+              // If removeExistingTags is true, remove all tags
+              tagsToRemove = currentTags;
+            } else {
+              // If removeExistingTags is false, only remove CMS tags
+              tagsToRemove = currentTags.filter((tag) =>
+                Object.values(CONFIG.cmsTags).includes(tag)
+              );
+            }
+
+            // Only proceed with removal if there are tags to remove
+            if (tagsToRemove.length > 0) {
+              const removeUrl = `${CONFIG.baseUrl}/rest/manager/removtagfrommany`;
+
+              const removePayload = {
+                deviceIds: [deviceId],
+                deviceTags: tagsToRemove.map((tag) => {
+                  if (typeof tag === "string") {
+                    return { name: tag };
+                  } else if (tag.name) {
+                    return { name: tag.name };
+                  } else {
+                    return { name: String(tag) };
+                  }
+                }),
+              };
+
+              debugLog("Removing tags:", removePayload);
+
+              const removeResponse = await makeAuthenticatedRequest(removeUrl, {
+                method: "DELETE",
+                body: JSON.stringify(removePayload),
+              });
+
+              if (!removeResponse.ok) {
+                const errorText = await removeResponse.text();
+                throw new Error(
+                  `Failed to remove tags: ${removeResponse.status} - ${errorText}`
+                );
+              }
+
+              debugLog("Tags removed successfully");
+
+              const deviceDetails = getDeviceDetails(deviceId);
+              const message = CONFIG.removeExistingTags
+                ? `Successfully removed all tags from device ${deviceDetails}`
+                : `Successfully removed CMS tags from device ${deviceDetails}`;
+              showStatus(message, "success");
+
+              // Update local tags map
+              if (CONFIG.removeExistingTags) {
+                // Remove all tags
+                deviceTagsMap[deviceId] = [];
+              } else {
+                // Keep only non-CMS tags
+                deviceTagsMap[deviceId] = currentTags.filter(
+                  (tag) => !Object.values(CONFIG.cmsTags).includes(tag)
+                );
+              }
+              debugLog(
+                "Updated local tags for device:",
+                deviceTagsMap[deviceId]
+              );
+
+              // Update the UI to show the new tags
+              showDeviceTags();
+            } else {
+              showStatus("No tags to remove", "success");
+            }
+          } catch (error) {
+            console.error("Error removing tags:", error);
+            showStatus(`Error: ${error.message}`, "error");
+          } finally {
+            applyBtn.disabled = false;
+            applyBtn.classList.remove("loading");
+          }
+
+          return; // Exit function after removing tags
+        }
+
+        // Normal case - add a CMS tag
+        const newTag = CONFIG.cmsTags[selectedCMS.value];
+
+        try {
+          applyBtn.disabled = true;
+          applyBtn.classList.add("loading");
+          showStatus("Applying changes...", "loading");
+
+          // Step 1: Handle existing tags based on configuration
+          const currentTags = deviceTagsMap[deviceId] || [];
+          debugLog("Current tags for device:", currentTags);
+
+          // Find existing CMS tags from our managed list
+          const existingCmsTags = currentTags.filter((tag) =>
+            Object.values(CONFIG.cmsTags).includes(tag)
+          );
+          debugLog("Existing CMS tags found:", existingCmsTags);
+
+          // Determine which tags to remove
+          let tagsToRemove = [];
+          if (CONFIG.removeExistingTags) {
+            // Remove all existing tags (current behavior)
+            tagsToRemove = currentTags;
+          } else {
+            // Only remove existing CMS tags (keep other tags)
+            tagsToRemove = existingCmsTags;
+          }
+
+          // Only proceed with removal if there are tags to remove
+          if (tagsToRemove.length > 0) {
+            const removeUrl = `${CONFIG.baseUrl}/rest/manager/removtagfrommany`;
+
+            const removePayload = {
+              deviceIds: [deviceId],
+              deviceTags: tagsToRemove.map((tag) => {
+                // Ensure we're sending the right format
+                if (typeof tag === "string") {
+                  return { name: tag };
+                } else if (tag.name) {
+                  return { name: tag.name };
+                } else {
+                  return { name: String(tag) };
+                }
+              }),
+            };
+
+            debugLog("Removing tags:", removePayload);
+
+            const removeResponse = await makeAuthenticatedRequest(removeUrl, {
+              method: "DELETE",
+              body: JSON.stringify(removePayload),
+            });
+
+            if (!removeResponse.ok) {
+              const errorText = await removeResponse.text();
+              throw new Error(
+                `Failed to remove tags: ${removeResponse.status} - ${errorText}`
+              );
+            }
+
+            debugLog("Tags removed successfully");
+          } else {
+            debugLog("No tags to remove");
+          }
+
+          // Step 2: Add new tag to device
+          const addUrl = `${CONFIG.baseUrl}/rest/manager/addtagtomany`;
+
+          const addPayload = {
+            deviceIds: [deviceId],
+            deviceTags: [newTag],
+          };
+
+          debugLog("Adding tag:", addPayload);
+
+          const addResponse = await makeAuthenticatedRequest(addUrl, {
+            method: "POST",
+            body: JSON.stringify(addPayload),
+          });
+
+          if (!addResponse.ok) {
+            const errorText = await addResponse.text();
+            throw new Error(
+              `Failed to add tag: ${addResponse.status} - ${errorText}`
+            );
+          }
+
+          const deviceDetails = getDeviceDetails(deviceId);
+          const cmsDisplayName =
+            selectedCMS.value.charAt(0).toUpperCase() +
+            selectedCMS.value.slice(1);
+          showStatus(
+            `Successfully applied ${cmsDisplayName} tag to device ${deviceDetails}`,
+            "success"
+          );
+
+          // Update local tags map based on configuration
+          if (CONFIG.removeExistingTags) {
+            // Replace all tags with just the new CMS tag
+            deviceTagsMap[deviceId] = [newTag];
+          } else {
+            // Keep existing non-CMS tags and add the new CMS tag
+            const nonCmsTags = currentTags.filter(
+              (tag) => !Object.values(CONFIG.cmsTags).includes(tag)
+            );
+            deviceTagsMap[deviceId] = [...nonCmsTags, newTag];
+          }
+          debugLog("Updated local tags for device:", deviceTagsMap[deviceId]);
+
+          // Update the UI to show the new tags
+          showDeviceTags();
+        } catch (error) {
+          console.error("Error applying tags:", error);
+          showStatus(`Error: ${error.message}`, "error");
+        } finally {
+          applyBtn.disabled = false;
+          applyBtn.classList.remove("loading");
+        }
+      }
+
+      // Helper function to get device details for messages
+      function getDeviceDetails(deviceId) {
+        const selectedDevice = allDevices.find(
+          (d) => (d.hardwareId || d.deviceid || d.id) === deviceId
+        );
+        if (selectedDevice) {
+          const label = selectedDevice.label || selectedDevice.name;
+          if (label && label.trim() !== "") {
+            return `${deviceId} - ${label}`;
+          } else {
+            return `${deviceId} (No Name)`;
+          }
+        }
+        return deviceId;
+      }
+
+      async function sendFireAlarm() {
+        const deviceSelect = document.getElementById("deviceSelect");
+        const fireAlarmBtn = document.querySelector(".fire-alarm-btn");
+
+        // Validation
+        if (!deviceSelect.value) {
+          showStatus("Please select a device to send fire alarm", "error");
+          return;
+        }
+
+        const deviceId = deviceSelect.value;
+
+        try {
+          fireAlarmBtn.disabled = true;
+          fireAlarmBtn.classList.add("loading");
+          showStatus("Sending fire alarm...", "loading");
+
+          // Get current user for owner field
+          const creds = getCredentials();
+
+          const commandPayload = {
+            commandData: {
+              "@class": "com.viso.entities.commands.CommandRemoteExec",
+              remoteExecItem: {
+                "@class": "com.viso.entities.RemoteExecItem",
+                repositoryItemName: "fire alarm",
+                domain: "qa",
+                owner: "admin@qa",
+                creationDate: 1756670535979,
+                isReadOnly: false,
+                privateRepoItem: false,
+                command:
+                  '[VSCRIPT:JSON]\n{"action": "command",\n"commandData":{\n        "@class" : "com.viso.entities.commands.CommandAdvancedMessaging",\n        "advancedMessagingItem" : {\n          "@class" : "com.viso.entities.AdvancedMessagingItem",\n          "repositoryItemId" : "68ad722464228a5e8433b025",\n          "repositoryItemName" : "fire-alarm",\n          "domain" : "qa",\n          "owner" : "admin@qa",\n          "creationDate" : 1756197412827,\n          "isReadOnly" : false,\n          "privateRepoItem" : false,\n          "image" : {\n            "@class" : "com.viso.entities.AssetsItem",\n            "repositoryItemId" : "68ad720564228a5e8433b023",\n            "repositoryItemName" : "sdfds",\n            "domain" : "qa",\n            "owner" : "admin@qa",\n            "creationDate" : 1756197381810,\n            "isReadOnly" : false,\n            "privateRepoItem" : false,\n            "url" : "https://radix-downloads.s3.dualstack.eu-west-1.amazonaws.com/cms/fire-alarm.jpg",\n            "type" : "image",\n            "properties" : {\n              "fileSize" : 105398\n            }\n          },\n          "youtubeLoop" : false,\n          "doOnWake" : false,\n          "advMsgType" : "imageAndSound"\n        }\n      }\n}',
+                args: [],
+                authority: "AUTHORITY_SYSTEM",
+                waitForExit: true,
+                collectOutput: true,
+                isScript: true,
+                props: {
+                  args: [],
+                },
+              },
+            },
+            deviceIds: [deviceId],
+          };
+
+          debugLog("Sending fire alarm command:", commandPayload);
+
+          const response = await makeAuthenticatedRequest(
+            `${CONFIG.baseUrl}/rest/command/send/sendcommanddatatomany`,
+            {
+              method: "POST",
+              body: JSON.stringify(commandPayload),
+            }
+          );
+
+          if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(
+              `Failed to send fire alarm: ${response.status} - ${errorText}`
+            );
+          }
+
+          const result = await response.json();
+          debugLog("Fire alarm response:", result);
+
+          const deviceDetails = getDeviceDetails(deviceId);
+          showStatus(
+            `🚨 Fire alarm sent successfully to device ${deviceDetails}`,
+            "success"
+          );
+        } catch (error) {
+          console.error("Error sending fire alarm:", error);
+          showStatus(`Error: ${error.message}`, "error");
+        } finally {
+          fireAlarmBtn.disabled = false;
+          fireAlarmBtn.classList.remove("loading");
+        }
+      }
+
+      async function sendCheckout() {
+        const deviceSelect = document.getElementById("deviceSelect");
+        const checkoutBtn = document.querySelector(".checkout-btn");
+
+        // Validation
+        if (!deviceSelect.value) {
+          showStatus(
+            "Please select a device to send checkout command",
+            "error"
+          );
+          return;
+        }
+
+        const deviceId = deviceSelect.value;
+
+        try {
+          checkoutBtn.disabled = true;
+          checkoutBtn.classList.add("loading");
+          showStatus("Sending checkout command...", "loading");
+
+          // Get current user for owner field
+          const creds = getCredentials();
+
+          const commandPayload = {
+            commandData: {
+              "@class": "com.viso.entities.commands.CommandRemoteExec",
+              remoteExecItem: {
+                "@class": "com.viso.entities.RemoteExecItem",
+                repositoryItemName: "b2b checkout",
+                domain: "qa",
+                owner: creds.username, // Use current user
+                creationDate: 1756670535979,
+                isReadOnly: false,
+                privateRepoItem: false,
+                command:
+                  '[VSCRIPT:JSON]\n{"action": "command",\n"commandData":{\n        "@class" : "com.viso.entities.commands.CommandGB2BCheckout"\n      }\n}',
+                args: [],
+                authority: "AUTHORITY_SYSTEM",
+                waitForExit: true,
+                collectOutput: true,
+                isScript: true,
+                props: {
+                  args: [],
+                },
+              },
+            },
+            deviceIds: [deviceId],
+          };
+
+          debugLog("Sending checkout command:", commandPayload);
+
+          const response = await makeAuthenticatedRequest(
+            `${CONFIG.baseUrl}/rest/command/send/sendcommanddatatomany`,
+            {
+              method: "POST",
+              body: JSON.stringify(commandPayload),
+            }
+          );
+
+          if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(
+              `Failed to send checkout command: ${response.status} - ${errorText}`
+            );
+          }
+
+          const result = await response.json();
+          debugLog("Checkout response:", result);
+
+          const deviceDetails = getDeviceDetails(deviceId);
+          showStatus(
+            `🏨 Checkout command sent successfully to device ${deviceDetails}`,
+            "success"
+          );
+        } catch (error) {
+          console.error("Error sending checkout command:", error);
+          showStatus(`Error: ${error.message}`, "error");
+        } finally {
+          checkoutBtn.disabled = false;
+          checkoutBtn.classList.remove("loading");
+        }
+      }
+
+      async function sendWelcomeMessage() {
+        const deviceSelect = document.getElementById("deviceSelect");
+        const welcomeBtn = document.querySelector(".welcome-btn");
+
+        // Validation
+        if (!deviceSelect.value) {
+          showStatus("Please select a device to send welcome message", "error");
+          return;
+        }
+
+        const deviceId = deviceSelect.value;
+
+        try {
+          welcomeBtn.disabled = true;
+          welcomeBtn.classList.add("loading");
+          showStatus("Sending welcome message...", "loading");
+
+          // Get current user for owner field
+          const creds = getCredentials();
+
+          const commandPayload = {
+            commandData: {
+              "@class": "com.viso.entities.commands.CommandRemoteExec",
+              remoteExecItem: {
+                "@class": "com.viso.entities.RemoteExecItem",
+                repositoryItemName: "welcome message",
+                domain: "qa",
+                owner: "admin@qa",
+                creationDate: 1756670535979,
+                isReadOnly: false,
+                privateRepoItem: false,
+                command:
+                  '[VSCRIPT:JSON]\n{"action": "command",\n"commandData":{\n        "@class" : "com.viso.entities.commands.CommandAdvancedMessaging",\n        "advancedMessagingItem" : {\n          "@class" : "com.viso.entities.AdvancedMessagingItem",\n          "repositoryItemId" : "68ad722464228a5e8433b025",\n          "repositoryItemName" : "welcome-message",\n          "domain" : "qa",\n          "owner" : "admin@qa",\n          "creationDate" : 1756197412827,\n          "isReadOnly" : false,\n          "privateRepoItem" : false,\n          "image" : {\n            "@class" : "com.viso.entities.AssetsItem",\n            "repositoryItemId" : "68ad720564228a5e8433b023",\n            "repositoryItemName" : "welcome",\n            "domain" : "qa",\n            "owner" : "admin@qa",\n            "creationDate" : 1756197381810,\n            "isReadOnly" : false,\n            "privateRepoItem" : false,\n            "url" : "https://radix-downloads.s3.dualstack.eu-west-1.amazonaws.com/cms/welcome-to-the-hotel.png",\n            "type" : "image",\n            "properties" : {\n              "fileSize" : 105398\n            }\n          },\n          "youtubeLoop" : false,\n          "doOnWake" : false,\n"withTimeout" : true, "timeOut" : 5,          "advMsgType" : "imageAndSound"\n        }\n      }\n}',
+                args: [],
+                authority: "AUTHORITY_SYSTEM",
+                waitForExit: true,
+                collectOutput: true,
+                isScript: true,
+                props: {
+                  args: [],
+                },
+              },
+            },
+            deviceIds: [deviceId],
+          };
+
+          debugLog("Sending welcome message command:", commandPayload);
+
+          const response = await makeAuthenticatedRequest(
+            `${CONFIG.baseUrl}/rest/command/send/sendcommanddatatomany`,
+            {
+              method: "POST",
+              body: JSON.stringify(commandPayload),
+            }
+          );
+
+          if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(
+              `Failed to send welcome message: ${response.status} - ${errorText}`
+            );
+          }
+
+          const result = await response.json();
+          debugLog("Welcome message response:", result);
+
+          const deviceDetails = getDeviceDetails(deviceId);
+          showStatus(
+            `Welcome message sent successfully to device ${deviceDetails}`,
+            "success"
+          );
+        } catch (error) {
+          console.error("Error sending welcome message:", error);
+          showStatus(`Error: ${error.message}`, "error");
+        } finally {
+          welcomeBtn.disabled = false;
+          welcomeBtn.classList.remove("loading");
+        }
+      }
+
+      // Check-in dialog functions
+      function openCheckinDialog() {
+        const deviceSelect = document.getElementById("deviceSelect");
+
+        // Validation - must select device first
+        if (!deviceSelect.value) {
+          showStatus("Please select a device first", "error");
+          return;
+        }
+
+        // Clear previous values
+        document.getElementById("guestNameInput").value = "";
+        document.getElementById("roomNumberInput").value = "";
+
+        // Show the modal
+        document.getElementById("checkinModal").classList.add("show");
+
+        // Focus on guest name input
+        setTimeout(() => {
+          document.getElementById("guestNameInput").focus();
+        }, 100);
+      }
+
+      function closeCheckinDialog() {
+        document.getElementById("checkinModal").classList.remove("show");
+      }
+
+      function confirmCheckin() {
+        const guestName = document
+          .getElementById("guestNameInput")
+          .value.trim();
+        const roomNumber = document
+          .getElementById("roomNumberInput")
+          .value.trim();
+
+        // Validation
+        if (!guestName) {
+          showStatus("Please enter guest name", "error");
+          document.getElementById("guestNameInput").focus();
+          return;
+        }
+
+        if (!roomNumber) {
+          showStatus("Please enter room number", "error");
+          document.getElementById("roomNumberInput").focus();
+          return;
+        }
+
+        // Close the dialog
+        closeCheckinDialog();
+
+        // Send the check-in command with guest details
+        sendCheckin(guestName, roomNumber);
+      }
+
+      async function sendCheckin(guestName, roomNumber) {
+        const deviceSelect = document.getElementById("deviceSelect");
+        const checkinBtn = document.querySelector(".checkin-btn");
+
+        // Validation
+        if (!deviceSelect.value) {
+          showStatus(
+            "Please select a device to send check-in command",
+            "error"
+          );
+          return;
+        }
+
+        const deviceId = deviceSelect.value;
+
+        try {
+          checkinBtn.disabled = true;
+          checkinBtn.classList.add("loading");
+          showStatus("Sending check-in command...", "loading");
+
+          // Get current user for owner field
+          const creds = getCredentials();
+
+          const commandPayload = {
+            commandData: {
+              "@class": "com.viso.entities.commands.CommandCustom",
+              name: "ui.checkin",
+              values: {
+                guestName: guestName,
+                roomNumber: roomNumber,
+              },
+            },
+            deviceIds: [deviceId],
+          };
+
+          // Alternative API (CommandWebViewCommand) - kept for future reference:
+          // const commandPayload = {
+          //   commandData: {
+          //     "@class": "com.viso.entities.commands.CommandWebViewCommand",
+          //     method: "ui.checkin",
+          //     params: JSON.stringify({
+          //       guestName: guestName,
+          //       roomNumber: roomNumber,
+          //     }),
+          //   },
+          //   deviceIds: [deviceId],
+          // };
+
+          debugLog("Sending check-in command:", commandPayload);
+          debugLog("Guest Name:", guestName);
+          debugLog("Room Number:", roomNumber);
+
+          const response = await makeAuthenticatedRequest(
+            `${CONFIG.baseUrl}/rest/command/send/sendcommanddatatomany`,
+            {
+              method: "POST",
+              body: JSON.stringify(commandPayload),
+            }
+          );
+
+          if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(
+              `Failed to send check-in command: ${response.status} - ${errorText}`
+            );
+          }
+
+          const result = await response.json();
+          debugLog("Check-in response:", result);
+
+          const deviceDetails = getDeviceDetails(deviceId);
+          showStatus(
+            `Check-in command sent successfully to device ${deviceDetails} (Guest: ${guestName}, Room: ${roomNumber})`,
+            "success"
+          );
+        } catch (error) {
+          console.error("Error sending check-in command:", error);
+          showStatus(`Error: ${error.message}`, "error");
+        } finally {
+          checkinBtn.disabled = false;
+          checkinBtn.classList.remove("loading");
+        }
+      }
+
+      // Toast dialog functions
+      function openToastDialog() {
+        const deviceSelect = document.getElementById("deviceSelect");
+
+        // Validation - must select device first
+        if (!deviceSelect.value) {
+          showStatus("Please select a device first", "error");
+          return;
+        }
+
+        // Show the modal
+        document.getElementById("toastModal").classList.add("show");
+
+        // Focus on title input
+        setTimeout(() => {
+          document.getElementById("toastTitleInput").focus();
+        }, 100);
+      }
+
+      function closeToastDialog() {
+        document.getElementById("toastModal").classList.remove("show");
+      }
+
+      function confirmToast() {
+        const title = document.getElementById("toastTitleInput").value.trim();
+        const text = document.getElementById("toastTextInput").value.trim();
+
+        // Validation
+        if (!title) {
+          showStatus("Please enter a title", "error");
+          document.getElementById("toastTitleInput").focus();
+          return;
+        }
+
+        // Close the dialog
+        closeToastDialog();
+
+        // Send the toast command
+        sendToast(title, text);
+      }
+
+      async function sendToast(title, text) {
+        const deviceSelect = document.getElementById("deviceSelect");
+        const toastBtn = document.querySelector(".toast-btn");
+
+        if (!deviceSelect.value) {
+          showStatus("Please select a device to send toast", "error");
+          return;
+        }
+
+        const deviceId = deviceSelect.value;
+
+        try {
+          toastBtn.disabled = true;
+          toastBtn.classList.add("loading");
+          showStatus("Sending toast...", "loading");
+
+          // Get current user for owner field
+          const creds = getCredentials();
+
+          // Build inner command JSON
+          const innerCommand = {
+            action: "command",
+            commandData: {
+              "@class": "com.viso.entities.commands.CommandCustom",
+              name: "ui.toast",
+              values: {
+                title: title,
+                text: text,
+              },
+            },
+          };
+
+          const commandPayload = {
+            commandData: {
+              "@class": "com.viso.entities.commands.CommandRemoteExec",
+              remoteExecItem: {
+                "@class": "com.viso.entities.RemoteExecItem",
+                repositoryItemName: "toast message",
+                domain: creds.account,
+                owner: creds.username,
+                creationDate: Date.now(),
+                isReadOnly: false,
+                privateRepoItem: false,
+                command: "[VSCRIPT:JSON]\n" + JSON.stringify(innerCommand),
+                args: [],
+                authority: "AUTHORITY_SYSTEM",
+                waitForExit: true,
+                collectOutput: true,
+                isScript: true,
+                props: {
+                  args: [],
+                },
+              },
+            },
+            deviceIds: [deviceId],
+          };
+
+          debugLog("Sending toast command:", commandPayload);
+
+          const response = await makeAuthenticatedRequest(
+            `${CONFIG.baseUrl}/rest/command/send/sendcommanddatatomany`,
+            {
+              method: "POST",
+              body: JSON.stringify(commandPayload),
+            }
+          );
+
+          if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(
+              `Failed to send toast: ${response.status} - ${errorText}`
+            );
+          }
+
+          const result = await response.json();
+          debugLog("Toast response:", result);
+
+          const deviceDetails = getDeviceDetails(deviceId);
+          showStatus(
+            `Toast sent successfully to device ${deviceDetails}`,
+            "success"
+          );
+        } catch (error) {
+          console.error("Error sending toast:", error);
+          showStatus(`Error: ${error.message}`, "error");
+        } finally {
+          toastBtn.disabled = false;
+          toastBtn.classList.remove("loading");
+        }
+      }
+
+      // Add enter key support
+      document.addEventListener("keypress", function (e) {
+        if (e.key === "Enter") {
+          applyTags();
+        }
+      });
+
+      // Allow deselecting radio buttons by clicking on them again
+      document.addEventListener("DOMContentLoaded", function () {
+        let lastChecked = null;
+
+        // Add click handlers to all CMS radio buttons
+        const radioButtons = document.querySelectorAll('input[name="cms"]');
+        radioButtons.forEach((radio) => {
+          radio.addEventListener("click", function (e) {
+            if (this === lastChecked) {
+              // If clicking the same radio button, uncheck it
+              this.checked = false;
+              lastChecked = null;
+            } else {
+              lastChecked = this;
+            }
+          });
+        });
+
+        // Initialize app when DOM is loaded
+        initializeApp();
+      });
+    </script>
+  </body>
+</html>

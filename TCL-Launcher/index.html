@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Hotel TV Launcher</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+      :root {
+        --hud-max-width: 620px; /* further reduced */
+        --icon-diameter: 58px; /* further reduced icon size */
+        --glyph-size: 58px;
+        --gap: 12px; /* tighter grid gap */
+        --radius: 16px;
+        --hud-bg: rgba(8, 12, 26, 0.55);
+        --hud-stroke: rgba(255,255,255,0.12);
+        --hud-glow: 0 10px 28px rgba(0,0,0,.40);
+        --text: #eef3ff;
+        --muted: #a9b3c8;
+        --accent: #76a5ff;
+      }
+      *, *::before, *::after { box-sizing: border-box; }
+      html {
+        height: 100%;
+        font-size: 16px; /* Fixed base for rem units */
+      }
+      body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+        color: var(--text);
+        background: #0b0f1f url('assets/img/Poster.png') center/cover no-repeat fixed;
+        overflow: hidden;
+      }
+      .backdrop::before,
+      .backdrop::after {
+        content: "";
+        position: fixed; inset: 0; pointer-events: none;
+      }
+      .backdrop::before {
+        background: radial-gradient(1200px 600px at 50% 100%, rgba(0,0,0,.25), transparent 55%),
+                    radial-gradient(1200px 700px at 50% -10%, rgba(0,0,0,.35), transparent 60%);
+      }
+      .backdrop::after {
+        background: linear-gradient(to top, rgba(5,8,18,.75), rgba(5,8,18,.35) 38%, transparent 70%);
+      }
+      .safe { position: relative; height: 100%; padding: 4vh 4vw; display: grid; grid-template-rows: auto 1fr auto; }
+      header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+      .brand {
+        display: inline-flex; align-items: center; gap: 14px;
+        padding: 10px 14px; border-radius: 999px;
+        background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.12);
+        backdrop-filter: blur(8px);
+      }
+      .brand .badge { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: rgba(255,255,255,.1); font-weight: 800; letter-spacing: .6px; }
+      .brand .name { font-weight: 700; letter-spacing: .3px; }
+      .clock { font-weight: 700; font-size: clamp(18px, 2.2vw, 24px); opacity: .95; }
+      .hud {
+        position: absolute; left: 50%; bottom: 3.2vh; transform: translateX(-50%);
+        width: min(var(--hud-max-width), 94vw);
+        background: var(--hud-bg);
+        border: 1px solid var(--hud-stroke);
+        border-radius: var(--radius);
+        box-shadow: var(--hud-glow);
+        backdrop-filter: blur(12px) saturate(112%);
+        -webkit-backdrop-filter: blur(12px) saturate(112%);
+        padding: 10px 14px 14px; /* even tighter */
+      }
+  .hud-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .hud-title { font-size: clamp(14px, 1.4vw, 17px); font-weight: 700; letter-spacing: .2px; }
+  .actions { display: flex; align-items: center; gap: 8px; }
+  .ghost { color: var(--muted); font-size: 11px; letter-spacing: .15px; }
+      .btn-clear {
+        display: inline-flex; align-items: center; gap: 0.35rem; /* tighter gap */
+        padding: 0.45rem 0.72rem 0.45rem 0.6rem;
+        border-radius: 999px;
+        font-weight: 600;
+        background: linear-gradient(90deg, #23305a 60%, #4f8cff 120%);
+        color: #fff;
+        border: none;
+        box-shadow: 0 0.18rem 0.58rem rgba(79,140,255,0.13), 0 0.07rem 0.22rem rgba(0,0,0,0.10);
+        transition: transform .12s ease, box-shadow .2s ease, background .2s ease;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        font-size: .72rem; /* smaller overall text */
+        line-height: 1.05;
+      }
+      /* Generic small utility buttons (Terms, Diagnostics) */
+      .btn-action {
+        --btn-bg: rgba(255,255,255,0.08);
+        --btn-border: rgba(255,255,255,0.18);
+        display: inline-flex; align-items: center; gap: .4rem;
+        padding: .42rem .66rem .42rem .58rem;
+        border-radius: 999px;
+        font-size: .62rem;
+        font-weight: 600;
+        letter-spacing: .4px;
+        color: var(--text);
+        background: var(--btn-bg);
+        border: 1px solid var(--btn-border);
+        backdrop-filter: blur(8px) saturate(125%);
+        -webkit-backdrop-filter: blur(8px) saturate(125%);
+        box-shadow: 0 4px 14px -4px rgba(0,0,0,.38), 0 2px 6px rgba(0,0,0,.28);
+        text-decoration: none;
+        position: relative;
+        transition: background .25s ease, box-shadow .25s ease, transform .18s ease;
+        outline: none;
+        white-space: nowrap;
+      }
+      .btn-action .btn-icon { display: grid; place-items: center; }
+      .btn-action svg { width: 16px; height: 16px; stroke: currentColor; }
+      .btn-action:focus-visible, .btn-action:hover {
+        --btn-bg: rgba(118,165,255,0.18);
+        --btn-border: rgba(118,165,255,0.45);
+        transform: translateY(-2px) scale(1.04);
+        box-shadow: 0 0 0 3px rgba(118,165,255,.35), 0 10px 24px rgba(0,0,0,.55);
+      }
+      .btn-action:active { transform: translateY(0) scale(1); box-shadow: 0 4px 12px rgba(0,0,0,.5); }
+      /* Reduce button size slightly on very narrow widths */
+      @media (max-width: 640px) {
+        .btn-action { font-size: .58rem; padding: .38rem .58rem .38rem .5rem; }
+        .btn-action svg { width: 15px; height: 15px; }
+      }
+  .btn-clear img { width: 1.3rem; height: 1.3rem; filter: drop-shadow(0 0.125rem 0.3rem #4f8cff66); margin-right: 0.15rem; }
+      .btn-clear:hover, .btn-clear:focus-visible {
+        background: linear-gradient(90deg, #2a3a6a 60%, #7aa8ff 120%);
+        box-shadow: 0 0 0 4px rgba(118,165,255,.18), 0 6px 24px rgba(79,140,255,0.18);
+        outline: none;
+        transform: translateY(-2px) scale(1.03);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: var(--gap);
+      }
+      .app { display: grid; justify-items: center; gap: 10px; }
+      /* Circle (app button) adjustments */
+  :root { --circle-diameter: 3.4rem; --circle-icon-scale: .9; --circle-icon-offset-y: 0px; --circle-accent: #76a5ff; }
+      .circle {
+        width: var(--circle-diameter); height: var(--circle-diameter);
+        aspect-ratio: 1/1;
+        border-radius: 50%;
+        display: inline-flex; align-items: center; justify-content: center;
+        position: relative;
+        background: none; border: none; box-shadow: none;
+        outline: none; padding: 0; margin: 0;
+      }
+      .circle img {
+        width: calc(var(--circle-diameter) * var(--circle-icon-scale));
+        height: calc(var(--circle-diameter) * var(--circle-icon-scale));
+        object-fit: contain;
+        object-position: center;
+        display: block;
+        pointer-events: none;
+        user-select: none;
+        transform: translateY(var(--circle-icon-offset-y));
+      }
+      /* Focus / hover ring using pseudo element to avoid layout shift */
+      /* Visual circle only when focused */
+      .circle::before {
+        content: "";
+        position: absolute; inset: 0;
+        border-radius: 50%;
+        background: radial-gradient(circle at 50% 48%, rgba(255,255,255,0.30), rgba(255,255,255,0.12) 60%, rgba(255,255,255,0.06) 78%);
+        border: 2px solid rgba(255,255,255,.28);
+        box-shadow:
+          0 4px 14px rgba(0,0,0,.42),
+          inset 0 2px 4px rgba(255,255,255,.22),
+          inset 0 0 10px rgba(0,0,0,.40);
+        opacity: 0;
+        transform: scale(.86);
+        transition: opacity .18s ease, transform .2s ease, box-shadow .25s ease, background .25s ease, border-color .25s ease;
+        pointer-events: none;
+      }
+      .circle:focus-visible::before {
+        opacity: 1;
+        transform: scale(1);
+        border-color: var(--circle-accent);
+        box-shadow:
+          0 0 0 3px rgba(118,165,255,.35),
+          0 10px 26px rgba(0,0,0,.55),
+          inset 0 2px 4px rgba(255,255,255,.28),
+          inset 0 0 14px rgba(118,165,255,.25);
+        background: radial-gradient(circle at 50% 46%, rgba(255,255,255,0.42), rgba(255,255,255,0.18) 58%, rgba(118,165,255,0.10) 80%);
+      }
+      /* Accessible focus halo */
+      /* Remove extra halo to keep a single circle */
+      .circle:focus-visible::after { display: none; }
+      .circle:hover::before { opacity: 0; }
+      .circle:hover, .circle:focus-visible { transform: translateY(-2px) scale(1.03); box-shadow: inset 0 -18px 34px rgba(0,0,0,.35), 0 10px 28px rgba(0,0,0,.35), 0 0 0 3px rgba(118,165,255,.35); }
+  .label { font-size: clamp(11px, 1.2vw, 13px); font-weight: 600; letter-spacing: .12px; color: var(--text); text-shadow: 0 2px 6px rgba(0,0,0,.35); }
+      @media (max-width: 1200px) {
+        :root { --icon-diameter: 78px; --glyph-size: 40px; --gap: 18px; }
+      }
+      @media (max-width: 900px) {
+        .grid { grid-template-columns: repeat(5, 1fr); }
+      }
+      @media (max-width: 700px) {
+        :root { --icon-diameter: 72px; --glyph-size: 36px; }
+        .grid { grid-template-columns: repeat(4, 1fr); }
+      }
+      @media (max-width: 520px) {
+        .grid { grid-template-columns: repeat(3, 1fr); }
+      }
+      @keyframes slideUp { from { opacity: 0; transform: translate(-50%, 14px);} to { opacity: 1; transform: translate(-50%, 0);} }
+      .hud { animation: slideUp .45s ease both; }
+      /* Floating privacy menu */
+      .privacy-menu-root { position: fixed; bottom: 1.8vh; right: 2.4vw; z-index: 50; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+      .privacy-trigger {
+        width: 42px; height: 42px; border-radius: 50%;
+        display: inline-flex; align-items: center; justify-content: center;
+        background: linear-gradient(145deg, rgba(12,18,34,.72), rgba(28,42,72,.72));
+        border: 1px solid rgba(255,255,255,0.18);
+        backdrop-filter: blur(10px) saturate(125%);
+        -webkit-backdrop-filter: blur(10px) saturate(125%);
+        box-shadow: 0 6px 22px -8px rgba(0,0,0,.55), 0 3px 10px rgba(0,0,0,.4);
+        cursor: pointer; color: var(--text);
+        padding: 0; outline: none; position: relative;
+        transition: box-shadow .28s ease, transform .18s ease, background .3s ease;
+      }
+  .privacy-trigger .pt-icon svg { stroke: currentColor; transform: translateY(1px); }
+      .privacy-trigger:hover, .privacy-trigger:focus-visible { transform: translateY(-2px); box-shadow: 0 0 0 3px rgba(118,165,255,.35), 0 10px 26px rgba(0,0,0,.6); }
+      .privacy-trigger[aria-expanded="true"] { background: linear-gradient(145deg, rgba(30,46,82,.82), rgba(60,108,182,.85)); border-color: rgba(118,165,255,.55); }
+      .privacy-pop {
+        min-width: 220px;
+        background: rgba(10,16,30,0.78);
+        border: 1px solid rgba(255,255,255,0.16);
+        border-radius: 16px;
+        padding: 10px 10px 12px;
+        box-shadow: 0 14px 40px -10px rgba(0,0,0,.6), 0 4px 16px rgba(0,0,0,.45);
+        backdrop-filter: blur(14px) saturate(130%);
+        -webkit-backdrop-filter: blur(14px) saturate(130%);
+        display: flex; flex-direction: column; gap: 6px;
+        animation: fadeUp .35s ease both;
+      }
+      .privacy-pop[hidden] { display: none !important; pointer-events: none !important; }
+      .privacy-item {
+        --pi-bg: rgba(255,255,255,0.06);
+        --pi-border: rgba(255,255,255,0.14);
+        display: flex; align-items: center; gap: .55rem;
+        width: 100%;
+        background: var(--pi-bg);
+        border: 1px solid var(--pi-border);
+        color: var(--text);
+        font-size: .66rem; font-weight: 600; letter-spacing: .4px;
+        padding: .58rem .72rem .58rem .62rem;
+        border-radius: 12px;
+        cursor: pointer; position: relative;
+        transition: background .22s ease, box-shadow .25s ease, transform .16s ease;
+        outline: none;
+      }
+      .privacy-item .pi-icon svg { stroke: currentColor; width: 16px; height: 16px; }
+      .privacy-item:hover, .privacy-item:focus-visible { --pi-bg: rgba(118,165,255,0.22); --pi-border: rgba(118,165,255,0.45); box-shadow: 0 0 0 3px rgba(118,165,255,.35); transform: translateY(-2px); }
+      .privacy-item:active { transform: translateY(0); box-shadow: 0 0 0 2px rgba(118,165,255,.25); }
+      @media (max-width: 680px) { .privacy-menu-root { bottom: 2.4vh; right: 3.2vw; } .privacy-trigger { width: 38px; height: 38px; } .privacy-item { font-size: .62rem; padding: .54rem .66rem .54rem .56rem; } }
+
+      /* ==========================================
+         NEW FEATURES CSS - Weather, Modals, etc.
+         ========================================== */
+
+      /* Weather Widget Styles */
+      .weather-widget {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 12px 18px;
+        background: var(--hud-bg);
+        border: 1px solid var(--hud-stroke);
+        border-radius: var(--radius);
+        backdrop-filter: blur(12px) saturate(112%);
+        -webkit-backdrop-filter: blur(12px) saturate(112%);
+      }
+      .weather-current {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .weather-icon {
+        font-size: 2rem;
+        color: var(--accent);
+      }
+      .weather-data {
+        display: flex;
+        flex-direction: column;
+      }
+      .weather-temp {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1;
+      }
+      .weather-temp-unit {
+        font-size: 0.9rem;
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .weather-condition {
+        font-size: 0.7rem;
+        color: var(--muted);
+        text-transform: capitalize;
+        margin-top: 2px;
+      }
+      .weather-forecast {
+        display: flex;
+        gap: 14px;
+        padding-left: 16px;
+        border-left: 1px solid var(--hud-stroke);
+      }
+      .forecast-day {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        min-width: 42px;
+      }
+      .forecast-day-name {
+        font-size: 0.6rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .forecast-day-icon {
+        font-size: 0.95rem;
+        color: var(--text);
+      }
+      .forecast-day-temp {
+        font-size: 0.7rem;
+        color: var(--text);
+        font-weight: 600;
+      }
+      .weather-widget--loading .weather-icon {
+        animation: pulse 1.5s ease-in-out infinite;
+      }
+      .weather-widget--error {
+        opacity: 0.7;
+      }
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+      }
+      @media (max-width: 900px) {
+        .weather-forecast { display: none; }
+        .weather-widget { padding: 10px 14px; }
+      }
+      @media (max-width: 600px) {
+        .weather-widget { padding: 8px 12px; gap: 10px; }
+        .weather-temp { font-size: 1.3rem; }
+        .weather-icon { font-size: 1.5rem; }
+      }
+
+      /* UberEats Button Gradient */
+      .circle--ubereats {
+        background: linear-gradient(135deg, #06C167 0%, #142328 50%, #FF5F00 100%);
+        border-radius: 50%;
+      }
+      .circle--ubereats::before {
+        background: radial-gradient(circle at 50% 46%, rgba(6,193,103,0.25), rgba(255,95,0,0.15) 70%);
+      }
+      .circle--ubereats i {
+        font-size: 1.5rem;
+        color: #fff;
+        text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+      }
+
+      /* Modal Base Styles */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease, visibility 0.3s ease;
+      }
+      .modal-overlay[data-open="true"] {
+        opacity: 1;
+        visibility: visible;
+      }
+      .modal-content {
+        width: min(92vw, 560px);
+        max-height: 82vh;
+        background: var(--hud-bg);
+        border: 1px solid var(--hud-stroke);
+        border-radius: var(--radius);
+        backdrop-filter: blur(16px) saturate(120%);
+        -webkit-backdrop-filter: blur(16px) saturate(120%);
+        box-shadow: 0 24px 48px rgba(0,0,0,0.5);
+        display: flex;
+        flex-direction: column;
+        transform: translateY(20px) scale(0.96);
+        transition: transform 0.3s ease;
+      }
+      .modal-overlay[data-open="true"] .modal-content {
+        transform: translateY(0) scale(1);
+      }
+      .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--hud-stroke);
+      }
+      .modal-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+      }
+      .modal-title-icon {
+        color: var(--accent);
+      }
+      .modal-close {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 1px solid var(--hud-stroke);
+        background: rgba(255,255,255,0.08);
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background 0.2s ease, transform 0.15s ease;
+      }
+      .modal-close:hover,
+      .modal-close:focus-visible {
+        background: rgba(255,255,255,0.15);
+        transform: scale(1.08);
+        outline: none;
+      }
+      .modal-close:focus-visible {
+        box-shadow: 0 0 0 3px rgba(118,165,255,0.35);
+      }
+      .modal-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px 20px;
+      }
+
+      /* Facility Card Styles */
+      .facility-card {
+        display: flex;
+        gap: 14px;
+        padding: 14px;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 12px;
+        margin-bottom: 10px;
+        transition: background 0.2s ease;
+      }
+      .facility-card:last-child {
+        margin-bottom: 0;
+      }
+      .facility-card:focus-within,
+      .facility-card:hover {
+        background: rgba(255,255,255,0.08);
+      }
+      .facility-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--accent), rgba(118,165,255,0.5));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .facility-icon i {
+        font-size: 1.1rem;
+        color: #fff;
+      }
+      .facility-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .facility-name {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 3px;
+      }
+      .facility-location {
+        font-size: 0.7rem;
+        color: var(--muted);
+        margin-bottom: 5px;
+      }
+      .facility-location i {
+        margin-right: 4px;
+      }
+      .facility-description {
+        font-size: 0.72rem;
+        color: var(--muted);
+        line-height: 1.4;
+        margin-bottom: 6px;
+      }
+      .facility-hours {
+        font-size: 0.68rem;
+        color: var(--text);
+      }
+      .facility-hours i {
+        margin-right: 4px;
+        color: var(--muted);
+      }
+      .facility-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 9px;
+        border-radius: 999px;
+        font-size: 0.62rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        white-space: nowrap;
+        align-self: flex-start;
+        margin-top: 4px;
+      }
+      .facility-status--open {
+        background: rgba(34, 197, 94, 0.2);
+        color: #4ade80;
+      }
+      .facility-status--closed {
+        background: rgba(239, 68, 68, 0.2);
+        color: #f87171;
+      }
+      .facility-status--closing-soon {
+        background: rgba(234, 179, 8, 0.2);
+        color: #facc15;
+      }
+      .facility-status-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+
+      /* Event Card Styles */
+      .event-card {
+        display: flex;
+        gap: 14px;
+        padding: 14px;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 12px;
+        margin-bottom: 10px;
+        transition: background 0.2s ease;
+        position: relative;
+      }
+      .event-card:last-child {
+        margin-bottom: 0;
+      }
+      .event-card:focus-within,
+      .event-card:hover {
+        background: rgba(255,255,255,0.08);
+      }
+      .event-date-badge {
+        width: 50px;
+        min-width: 50px;
+        background: linear-gradient(135deg, var(--accent), rgba(118,165,255,0.6));
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 6px;
+        text-align: center;
+      }
+      .event-date-month {
+        font-size: 0.58rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: rgba(255,255,255,0.85);
+      }
+      .event-date-day {
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #fff;
+        line-height: 1;
+      }
+      .event-date-weekday {
+        font-size: 0.52rem;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.7);
+        margin-top: 1px;
+      }
+      .event-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .event-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 5px;
+      }
+      .event-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 6px;
+      }
+      .event-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.68rem;
+        color: var(--muted);
+      }
+      .event-meta-item i {
+        font-size: 0.65rem;
+        color: var(--accent);
+      }
+      .event-description {
+        font-size: 0.72rem;
+        color: var(--muted);
+        line-height: 1.4;
+        margin-bottom: 6px;
+      }
+      .event-price {
+        display: inline-block;
+        padding: 3px 9px;
+        background: rgba(118,165,255,0.15);
+        border-radius: 999px;
+        font-size: 0.62rem;
+        font-weight: 600;
+        color: var(--accent);
+      }
+      .events-empty {
+        text-align: center;
+        padding: 28px;
+        color: var(--muted);
+      }
+      .events-empty i {
+        font-size: 2.2rem;
+        margin-bottom: 10px;
+        opacity: 0.5;
+      }
+
+      /* Alarm Styles */
+      .alarm-list {
+        margin-bottom: 14px;
+      }
+      .alarm-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 14px;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 12px;
+        margin-bottom: 8px;
+        transition: background 0.2s ease, opacity 0.2s ease;
+      }
+      .alarm-item--disabled {
+        opacity: 0.5;
+      }
+      .alarm-item:last-child {
+        margin-bottom: 0;
+      }
+      .alarm-time {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--text);
+        min-width: 75px;
+      }
+      .alarm-time-period {
+        font-size: 0.7rem;
+        color: var(--muted);
+        margin-left: 3px;
+        font-weight: 500;
+      }
+      .alarm-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .alarm-label {
+        font-size: 0.85rem;
+        color: var(--text);
+        margin-bottom: 2px;
+      }
+      .alarm-days {
+        font-size: 0.65rem;
+        color: var(--muted);
+      }
+      .alarm-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .alarm-toggle {
+        width: 44px;
+        height: 24px;
+        border-radius: 12px;
+        background: rgba(255,255,255,0.15);
+        border: none;
+        position: relative;
+        cursor: pointer;
+        transition: background 0.2s ease;
+      }
+      .alarm-toggle::after {
+        content: '';
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fff;
+        transition: transform 0.2s ease;
+      }
+      .alarm-toggle--on {
+        background: var(--accent);
+      }
+      .alarm-toggle--on::after {
+        transform: translateX(20px);
+      }
+      .alarm-toggle:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(118,165,255,0.35);
+      }
+      .alarm-btn {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        border: 1px solid rgba(255,255,255,0.12);
+        background: rgba(255,255,255,0.06);
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+      .alarm-btn:hover,
+      .alarm-btn:focus-visible {
+        background: rgba(255,255,255,0.12);
+        color: var(--text);
+        outline: none;
+      }
+      .alarm-btn--delete:hover {
+        background: rgba(239, 68, 68, 0.2);
+        color: #f87171;
+        border-color: rgba(239, 68, 68, 0.3);
+      }
+      .alarm-add-btn {
+        width: 100%;
+        padding: 12px;
+        border: 2px dashed rgba(255,255,255,0.15);
+        border-radius: 12px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+      }
+      .alarm-add-btn:hover,
+      .alarm-add-btn:focus-visible {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: rgba(118,165,255,0.08);
+        outline: none;
+      }
+      .alarm-editor {
+        padding: 14px;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 12px;
+        margin-bottom: 14px;
+      }
+      .alarm-editor-title {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 14px;
+      }
+      .alarm-form-row {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .alarm-form-group {
+        flex: 1;
+      }
+      .alarm-form-label {
+        display: block;
+        font-size: 0.65rem;
+        color: var(--muted);
+        margin-bottom: 5px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+      .alarm-form-input {
+        width: 100%;
+        padding: 9px 11px;
+        background: rgba(0,0,0,0.3);
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 8px;
+        color: var(--text);
+        font-size: 0.85rem;
+      }
+      .alarm-form-input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(118,165,255,0.2);
+      }
+      .alarm-repeat-days {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .alarm-repeat-day {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 1px solid rgba(255,255,255,0.15);
+        background: rgba(255,255,255,0.06);
+        color: var(--muted);
+        font-size: 0.65rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+      }
+      .alarm-repeat-day:hover {
+        background: rgba(255,255,255,0.12);
+      }
+      .alarm-repeat-day.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      .alarm-form-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+        margin-top: 14px;
+      }
+      .alarm-form-btn {
+        padding: 9px 18px;
+        border-radius: 8px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+      .alarm-form-btn--cancel {
+        background: transparent;
+        border: 1px solid rgba(255,255,255,0.15);
+        color: var(--muted);
+      }
+      .alarm-form-btn--cancel:hover {
+        background: rgba(255,255,255,0.06);
+        color: var(--text);
+      }
+      .alarm-form-btn--save {
+        background: var(--accent);
+        border: none;
+        color: #fff;
+      }
+      .alarm-form-btn--save:hover {
+        background: #5b94ff;
+      }
+      .alarm-empty {
+        text-align: center;
+        padding: 28px;
+        color: var(--muted);
+      }
+      .alarm-empty i {
+        font-size: 2.2rem;
+        margin-bottom: 10px;
+        opacity: 0.5;
+      }
+
+      /* Alarm Alert Overlay */
+      .alarm-alert-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.92);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease, visibility 0.3s ease;
+      }
+      .alarm-alert-overlay[data-active="true"] {
+        opacity: 1;
+        visibility: visible;
+      }
+      .alarm-alert {
+        text-align: center;
+        padding: 40px;
+        max-width: 380px;
+      }
+      .alarm-alert-icon {
+        font-size: 4.5rem;
+        color: var(--accent);
+        margin-bottom: 20px;
+        animation: alarmPulse 1s ease-in-out infinite;
+      }
+      @keyframes alarmPulse {
+        0%, 100% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.1); opacity: 0.85; }
+      }
+      .alarm-alert-time {
+        font-size: 3.5rem;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 10px;
+      }
+      .alarm-alert-label {
+        font-size: 1.3rem;
+        color: var(--muted);
+        margin-bottom: 28px;
+      }
+      .alarm-alert-dismiss {
+        padding: 14px 42px;
+        font-size: 1rem;
+        font-weight: 600;
+        background: var(--accent);
+        border: none;
+        border-radius: 12px;
+        color: #fff;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+      .alarm-alert-dismiss:hover,
+      .alarm-alert-dismiss:focus-visible {
+        transform: scale(1.05);
+        box-shadow: 0 0 0 4px rgba(118,165,255,0.35);
+        outline: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="backdrop"></div>
+    <div class="safe">
+      <header>
+        <div class="brand" aria-label="Hotel brand">
+          <div class="badge">HT</div>
+          <div class="name">Welcome to our hotel</div>
+        </div>
+        <div class="clock-card" style="background:rgba(8,12,26,0.55);border-radius:16px;padding:16px 24px;box-shadow:0 4px 18px rgba(0,0,0,0.18);display:flex;flex-direction:column;align-items:center;min-width:120px;">
+          <div class="clock" id="clock-time" style="font-size:2.1em;font-weight:700;">--:--</div>
+          <div class="date" id="clock-date" style="margin-top:6px;font-size:1em;color:#a9b3c8;">--</div>
+          <div class="day" id="clock-day" style="font-size:1em;color:#a9b3c8;">--</div>
+        </div>
+        <div class="weather-widget" id="weatherWidget" aria-label="Weather information">
+          <div class="weather-current">
+            <i class="weather-icon fa-solid fa-sun" id="weatherIcon" aria-hidden="true"></i>
+            <div class="weather-data">
+              <div class="weather-temp"><span id="weatherTemp">--</span><span class="weather-temp-unit">°F</span></div>
+              <div class="weather-condition" id="weatherCondition">Loading...</div>
+            </div>
+          </div>
+          <div class="weather-forecast" id="weatherForecast"></div>
+        </div>
+      </header>
+      <div></div>
+      <section class="hud" role="navigation" aria-label="Hotel entertainment launcher">
+        <div class="hud-header">
+          <div class="hud-title">Entertainment & Casting</div>
+          <div class="actions">
+            <span class="ghost">Leaving soon?</span>
+            <a href="#" class="btn-clear" aria-label="Clear all my personal data from this TV"
+               onclick='radix.doCommand(JSON.stringify({ "command" : {"@class":"com.viso.entities.commands.CommandGB2BCheckout"}}))'>
+              <img src="assets/img/clear.svg" alt="Clear icon" />
+              <span style="font-weight:600;">Clear My Data</span>
+            </a>
+          </div>
+        </div>
+        <div class="grid" role="grid" aria-label="Apps">
+          <div class="app" role="gridcell">
+            <a href="#" class="circle" aria-label="Netflix" onclick="radix.launchApp('com.netflix.ninja')">
+              <img src="assets/img/netflix-icon.png" alt="Netflix" />
+            </a>
+            <div class="label">Netflix</div>
+          </div>
+          <div class="app" role="gridcell">
+            <a href="#" class="circle" aria-label="TV" onclick="radix.launchApp('com.tcl.tv')">
+              <img src="assets/img/tv.svg" alt="TV" />
+            </a>
+            <div class="label">TV</div>
+          </div>
+          <div class="app" role="gridcell">
+            <a href="#" class="circle" aria-label="Cast" onclick='radix.doCommand(JSON.stringify({ "command" : {"@class":"com.viso.entities.commands.CommandGB2BCast"}}))'>
+              <img src="assets/img/cast.svg" alt="Cast" />
+            </a>
+            <div class="label">Cast</div>
+          </div>
+          <div class="app" role="gridcell">
+            <a href="#" class="circle" aria-label="Disney Plus" onclick="radix.launchApp('com.disney.disneyplus')">
+              <img src="assets/img/disney.svg" alt="Disney+" />
+            </a>
+            <div class="label">Disney+</div>
+          </div>
+          <div class="app" role="gridcell">
+            <a href="#" class="circle" aria-label="YouTube" onclick="radix.launchApp('com.google.android.youtube.tv')">
+              <img src="assets/img/youtube-icon.svg" alt="YouTube" />
+            </a>
+            <div class="label">YouTube</div>
+          </div>
+          <div class="app" role="gridcell">
+            <a href="#" class="circle" aria-label="Prime Video" onclick="radix.launchApp('com.amazon.amazonvideo.livingroom')">
+              <img src="assets/img/prime-video-icon.svg" alt="Prime Video" />
+            </a>
+            <div class="label">Prime Video</div>
+          </div>
+          <div class="app" role="gridcell">
+            <a href="#" class="circle circle--ubereats" aria-label="Order Food" onclick="FoodOrderService.open(); return false;">
+              <i class="fa-solid fa-utensils" aria-hidden="true"></i>
+            </a>
+            <div class="label">Order Food</div>
+          </div>
+          <div class="app" role="gridcell">
+            <a href="#" class="circle" aria-label="Hotel Facilities" onclick="FacilitiesService.openModal(); return false;">
+              <i class="fa-solid fa-hotel" style="font-size:1.5rem;color:var(--accent);" aria-hidden="true"></i>
+            </a>
+            <div class="label">Facilities</div>
+          </div>
+          <div class="app" role="gridcell">
+            <a href="#" class="circle" aria-label="Local Events" onclick="EventsService.openModal(); return false;">
+              <i class="fa-solid fa-calendar-days" style="font-size:1.5rem;color:var(--accent);" aria-hidden="true"></i>
+            </a>
+            <div class="label">Events</div>
+          </div>
+          <div class="app" role="gridcell">
+            <a href="#" class="circle" aria-label="Set Alarm" onclick="AlarmService.openModal(); return false;">
+              <i class="fa-solid fa-clock" style="font-size:1.5rem;color:var(--accent);" aria-hidden="true"></i>
+            </a>
+            <div class="label">Alarm</div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <!-- Floating Privacy Menu -->
+    <div class="privacy-menu-root">
+      <button class="privacy-trigger" id="privacyTrigger" aria-haspopup="true" aria-controls="privacyMenu" aria-expanded="false" title="Privacy & Info" type="button">
+        <span class="pt-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12" y2="16" />
+          </svg>
+        </span>
+      </button>
+      <div class="privacy-pop" id="privacyMenu" role="menu" aria-label="Privacy and information menu" hidden>
+        <button type="button" role="menuitem" class="privacy-item" data-command="com.viso.entities.commands.CommandGB2BTos">
+          <span class="pi-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" />
+              <path d="M14 2v6h6" />
+              <path d="M8 12h8" />
+              <path d="M8 16h5" />
+            </svg>
+          </span>
+          <span class="pi-text">Terms of Service</span>
+        </button>
+        <button type="button" role="menuitem" class="privacy-item" data-command="com.viso.entities.commands.CommandGB2BUsageDiagnostics">
+          <span class="pi-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 17 9 11 13 15 21 7" />
+              <polyline points="14 7 21 7 21 14" />
+            </svg>
+          </span>
+          <span class="pi-text">Usage & Diagnostics</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Facilities Modal -->
+    <div class="modal-overlay" id="facilitiesModal" data-open="false" role="dialog" aria-modal="true" aria-labelledby="facilitiesModalTitle">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="facilitiesModalTitle">
+            <i class="modal-title-icon fa-solid fa-hotel" aria-hidden="true"></i>
+            Hotel Facilities
+          </h2>
+          <button class="modal-close" aria-label="Close" onclick="FacilitiesService.closeModal()">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="modal-body" id="facilitiesModalBody"></div>
+      </div>
+    </div>
+
+    <!-- Events Modal -->
+    <div class="modal-overlay" id="eventsModal" data-open="false" role="dialog" aria-modal="true" aria-labelledby="eventsModalTitle">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="eventsModalTitle">
+            <i class="modal-title-icon fa-solid fa-calendar-days" aria-hidden="true"></i>
+            Local Events
+          </h2>
+          <button class="modal-close" aria-label="Close" onclick="EventsService.closeModal()">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="modal-body" id="eventsModalBody"></div>
+      </div>
+    </div>
+
+    <!-- Alarm Modal -->
+    <div class="modal-overlay" id="alarmModal" data-open="false" role="dialog" aria-modal="true" aria-labelledby="alarmModalTitle">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="alarmModalTitle">
+            <i class="modal-title-icon fa-solid fa-clock" aria-hidden="true"></i>
+            Alarms
+          </h2>
+          <button class="modal-close" aria-label="Close" onclick="AlarmService.closeModal()">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="modal-body" id="alarmModalBody"></div>
+      </div>
+    </div>
+
+    <!-- Alarm Alert Overlay -->
+    <div class="alarm-alert-overlay" id="alarmAlertOverlay" data-active="false" role="alertdialog" aria-modal="true" aria-labelledby="alarmAlertLabel">
+      <div class="alarm-alert">
+        <i class="alarm-alert-icon fa-solid fa-bell" aria-hidden="true"></i>
+        <div class="alarm-alert-time" id="alarmAlertTime">7:00 AM</div>
+        <div class="alarm-alert-label" id="alarmAlertLabel">Wake Up</div>
+        <button class="alarm-alert-dismiss" onclick="AlarmService.dismissAlert()">Dismiss</button>
+      </div>
+    </div>
+
+    <!-- Alarm Sound (base64 encoded short beep) -->
+    <audio id="alarmSound" preload="auto" loop>
+      <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdX2Onq2ciaB0W1lse5Gis6yknXpmWWF0hpWrr6GXhXNnX2R0hZGhqKShl4t7bGRlaXaBkJykpZ+Yj4J2bmpucHyHlJ2ioZ2XjYN4cHFzdX+IkpqdnZqVjYR7dnZ2eH6FjJOYmpqXk42HgHx6enx/hImOkpSVlJKOioaCgICAgoWIi42PkJCPjYqIhoSEhIWGiImKi4yMjIyLioqJiIiIiIiIiYmJioqLi4uLi4uLioqKiomJiYmJiYmJiomJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJg==" type="audio/wav">
+    </audio>
+
+    <script>
+      // Clock and navigation logic
+      const timeEl = document.getElementById('clock-time');
+      const dateEl = document.getElementById('clock-date');
+      const dayEl = document.getElementById('clock-day');
+      // Generic helper to invoke radix.doCommand with a given command class name.
+      // Provides graceful fallback if radix is undefined.
+      function sendRadixCommand(commandClass) {
+        try {
+          if (typeof radix === 'undefined' || !radix.doCommand) {
+            console.warn('[Launcher] radix.doCommand unavailable for', commandClass);
+            return false;
+          }
+          const payload = { command: { '@class': commandClass } };
+          radix.doCommand(JSON.stringify(payload));
+          return true;
+        } catch (err) {
+          console.error('[Launcher] Failed to send command', commandClass, err);
+          return false;
+        }
+      }
+      function pad(n){ return n.toString().padStart(2,'0'); }
+      function tick(){
+        const now = new Date();
+        timeEl.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+        dateEl.textContent = now.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+        dayEl.textContent = now.toLocaleDateString(undefined, { weekday: 'long' });
+      }
+      tick();
+      setInterval(tick, 30_000);
+
+      // Privacy menu interactions
+      const privacyTrigger = document.getElementById('privacyTrigger');
+      const privacyMenu = document.getElementById('privacyMenu');
+      const menuItems = () => Array.from(privacyMenu.querySelectorAll('.privacy-item'));
+
+      function openPrivacyMenu() {
+        if (!privacyMenu.hasAttribute('hidden')) return; // already open
+        privacyMenu.removeAttribute('hidden');
+        privacyTrigger.setAttribute('aria-expanded', 'true');
+        // focus first item
+        const first = menuItems()[0];
+        first && first.focus();
+        document.addEventListener('mousedown', outsideCloseHandler);
+        document.addEventListener('keydown', keyCloseHandler);
+      }
+      function closePrivacyMenu(focusTrigger = true) {
+        if (privacyMenu.hasAttribute('hidden')) return; // already closed
+        privacyMenu.setAttribute('hidden', '');
+        privacyTrigger.setAttribute('aria-expanded', 'false');
+        document.removeEventListener('mousedown', outsideCloseHandler);
+        document.removeEventListener('keydown', keyCloseHandler);
+        if (focusTrigger) privacyTrigger.focus();
+      }
+      function togglePrivacyMenu() {
+        if (privacyMenu.hasAttribute('hidden')) openPrivacyMenu(); else closePrivacyMenu(false);
+      }
+      function outsideCloseHandler(e) {
+        if (!privacyMenu.contains(e.target) && e.target !== privacyTrigger) {
+          closePrivacyMenu(false);
+        }
+      }
+      function keyCloseHandler(e) {
+        const items = menuItems();
+        const currentIndex = items.indexOf(document.activeElement);
+        switch (e.key) {
+          case 'Escape': closePrivacyMenu(); break;
+          case 'ArrowDown':
+            if (!privacyMenu.hasAttribute('hidden')) {
+              e.preventDefault();
+              const next = items[(currentIndex + 1) % items.length];
+              next && next.focus();
+            }
+            break;
+          case 'ArrowUp':
+            if (!privacyMenu.hasAttribute('hidden')) {
+              e.preventDefault();
+              const prev = items[(currentIndex - 1 + items.length) % items.length];
+              prev && prev.focus();
+            }
+            break;
+          case 'Tab': // let normal tabbing close menu implicitly if focus leaves
+            if (!privacyMenu.contains(document.activeElement)) closePrivacyMenu(false);
+            break;
+        }
+      }
+      privacyTrigger.addEventListener('click', (e) => { e.preventDefault(); togglePrivacyMenu(); });
+      // Activate commands on selection
+      privacyMenu.addEventListener('click', (e) => {
+        const btn = e.target.closest('.privacy-item');
+        if (!btn) return;
+        const command = btn.getAttribute('data-command');
+        if (command) sendRadixCommand(command);
+        closePrivacyMenu();
+      });
+      privacyMenu.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          const btn = document.activeElement.closest('.privacy-item');
+          if (btn) {
+            e.preventDefault();
+            const command = btn.getAttribute('data-command');
+            if (command) sendRadixCommand(command);
+            closePrivacyMenu();
+          }
+        }
+      });
+
+      // ==========================================
+      // NEW FEATURES - Configuration & Services
+      // ==========================================
+
+      // Weather Configuration
+      const WeatherConfig = {
+        useMockData: true, // Set to false and add apiKey to use real API
+        apiKey: '', // OpenWeatherMap API key
+        units: 'imperial', // 'imperial' (°F) or 'metric' (°C)
+        location: { lat: 40.7128, lng: -74.0060, city: 'New York' },
+        refreshInterval: 30 * 60 * 1000, // 30 minutes
+        cacheKey: 'tcl-weather-cache'
+      };
+
+      // Facilities Data (mock)
+      const FacilitiesData = [
+        { id: 'pool', name: 'Swimming Pool', icon: 'fa-person-swimming', location: 'Level 2, West Wing',
+          hours: [{ days: [1,2,3,4,5], open: '06:00', close: '22:00' }, { days: [0,6], open: '08:00', close: '20:00' }],
+          description: 'Indoor heated pool with lap lanes and relaxation area.' },
+        { id: 'gym', name: 'Fitness Center', icon: 'fa-dumbbell', location: 'Level 2, East Wing',
+          hours: [{ days: [0,1,2,3,4,5,6], open: '05:00', close: '23:00' }],
+          description: 'Full gym with cardio equipment, free weights, and personal training.' },
+        { id: 'spa', name: 'Spa & Wellness', icon: 'fa-spa', location: 'Level 3',
+          hours: [{ days: [1,2,3,4,5], open: '09:00', close: '21:00' }, { days: [0,6], open: '10:00', close: '19:00' }],
+          description: 'Massages, facials, and wellness treatments. Reservations recommended.' },
+        { id: 'restaurant', name: 'The Grand Restaurant', icon: 'fa-utensils', location: 'Ground Floor',
+          hours: [{ days: [0,1,2,3,4,5,6], open: '06:30', close: '22:30' }],
+          description: 'International cuisine with breakfast buffet, a la carte lunch and dinner.' },
+        { id: 'bar', name: 'Skyline Bar', icon: 'fa-martini-glass', location: 'Rooftop',
+          hours: [{ days: [0,1,2,3,4,5,6], open: '17:00', close: '01:00' }],
+          description: 'Craft cocktails with panoramic city views.' }
+      ];
+
+      // Events Data (mock)
+      const EventsData = [
+        { id: 'evt1', title: 'Downtown Jazz Festival', date: '2025-12-14', time: '18:00', endTime: '23:00',
+          location: 'Central Park Amphitheater', category: 'music',
+          description: 'Annual jazz festival featuring local and international artists.', price: 'Free entry' },
+        { id: 'evt2', title: 'Farmers Market', date: '2025-12-10', time: '08:00', endTime: '14:00',
+          location: 'Town Square', category: 'market',
+          description: 'Fresh local produce, artisan goods, and handmade crafts.', price: 'Free entry' },
+        { id: 'evt3', title: 'Holiday Light Show', date: '2025-12-15', time: '17:00', endTime: '21:00',
+          location: 'Botanical Gardens', category: 'family',
+          description: 'Spectacular holiday light display with over 1 million lights.', price: '$15 adults, $8 children' },
+        { id: 'evt4', title: 'Art Gallery Opening', date: '2025-12-12', time: '19:00', endTime: '22:00',
+          location: 'Modern Art Museum', category: 'art',
+          description: 'Opening night for "Visions of Tomorrow" contemporary art exhibition.', price: '$25 per person' },
+        { id: 'evt5', title: 'Morning Yoga in the Park', date: '2025-12-11', time: '07:00', endTime: '08:30',
+          location: 'Riverside Park', category: 'wellness',
+          description: 'Start your day with guided yoga session. All skill levels welcome.', price: 'Free' }
+      ];
+
+      // Food Order Service
+      const FoodOrderService = {
+        config: { url: 'https://www.ubereats.com', openInNewWindow: true },
+        open() {
+          try {
+            window.open(this.config.url, '_blank', 'noopener,noreferrer');
+          } catch (err) {
+            console.error('[FoodOrderService] Failed to open URL:', err);
+          }
+        }
+      };
+
+      // Weather Service
+      const WeatherService = {
+        config: WeatherConfig,
+        intervalId: null,
+        iconMap: {
+          '01d': 'fa-sun', '01n': 'fa-moon', '02d': 'fa-cloud-sun', '02n': 'fa-cloud-moon',
+          '03d': 'fa-cloud', '03n': 'fa-cloud', '04d': 'fa-clouds', '04n': 'fa-clouds',
+          '09d': 'fa-cloud-showers-heavy', '09n': 'fa-cloud-showers-heavy',
+          '10d': 'fa-cloud-sun-rain', '10n': 'fa-cloud-moon-rain',
+          '11d': 'fa-bolt', '11n': 'fa-bolt', '13d': 'fa-snowflake', '13n': 'fa-snowflake',
+          '50d': 'fa-smog', '50n': 'fa-smog'
+        },
+        mockData: {
+          current: { temp: 72, condition: 'Sunny', icon: '01d' },
+          forecast: [
+            { day: 'Tue', temp: 75, icon: '02d' },
+            { day: 'Wed', temp: 68, icon: '10d' },
+            { day: 'Thu', temp: 70, icon: '01d' }
+          ]
+        },
+        init() {
+          this.refresh();
+          this.intervalId = setInterval(() => this.refresh(), this.config.refreshInterval);
+        },
+        async refresh() {
+          const widget = document.getElementById('weatherWidget');
+          widget.classList.add('weather-widget--loading');
+          try {
+            const data = this.config.useMockData ? this.mockData : await this.fetchWeatherData();
+            this.updateUI(data);
+            this.cacheData(data);
+            widget.classList.remove('weather-widget--loading', 'weather-widget--error');
+          } catch (err) {
+            console.error('[WeatherService] Error:', err);
+            const cached = this.getCachedData();
+            this.updateUI(cached || this.mockData);
+            widget.classList.add('weather-widget--error');
+            widget.classList.remove('weather-widget--loading');
+          }
+        },
+        async fetchWeatherData() {
+          const { lat, lng } = this.config.location;
+          const { apiKey, units } = this.config;
+          const currentRes = await fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lng}&units=${units}&appid=${apiKey}`);
+          const currentData = await currentRes.json();
+          const forecastRes = await fetch(`https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lng}&units=${units}&appid=${apiKey}`);
+          const forecastData = await forecastRes.json();
+          return this.transformApiData(currentData, forecastData);
+        },
+        transformApiData(current, forecast) {
+          const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+          const dailyForecasts = [];
+          const seenDays = new Set();
+          for (const item of forecast.list) {
+            const date = new Date(item.dt * 1000);
+            const dayKey = date.toDateString();
+            const hour = date.getHours();
+            if (!seenDays.has(dayKey) && hour >= 11 && hour <= 14 && dailyForecasts.length < 3) {
+              seenDays.add(dayKey);
+              dailyForecasts.push({ day: days[date.getDay()], temp: Math.round(item.main.temp), icon: item.weather[0].icon });
+            }
+          }
+          return {
+            current: { temp: Math.round(current.main.temp), condition: current.weather[0].description, icon: current.weather[0].icon },
+            forecast: dailyForecasts
+          };
+        },
+        updateUI(data) {
+          document.getElementById('weatherTemp').textContent = data.current.temp;
+          document.getElementById('weatherCondition').textContent = data.current.condition;
+          document.getElementById('weatherIcon').className = `weather-icon fa-solid ${this.iconMap[data.current.icon] || 'fa-cloud'}`;
+          document.getElementById('weatherForecast').innerHTML = data.forecast.map(day => `
+            <div class="forecast-day">
+              <span class="forecast-day-name">${day.day}</span>
+              <i class="forecast-day-icon fa-solid ${this.iconMap[day.icon] || 'fa-cloud'}" aria-hidden="true"></i>
+              <span class="forecast-day-temp">${day.temp}°</span>
+            </div>
+          `).join('');
+        },
+        cacheData(data) {
+          try { localStorage.setItem(this.config.cacheKey, JSON.stringify({ data, timestamp: Date.now() })); } catch (e) {}
+        },
+        getCachedData() {
+          try {
+            const cached = localStorage.getItem(this.config.cacheKey);
+            if (cached) {
+              const { data, timestamp } = JSON.parse(cached);
+              if (Date.now() - timestamp < 2 * 60 * 60 * 1000) return data;
+            }
+          } catch (e) {}
+          return null;
+        }
+      };
+
+      // Facilities Service
+      const FacilitiesService = {
+        data: FacilitiesData,
+        modalEl: null,
+        previousFocus: null,
+        init() {
+          this.modalEl = document.getElementById('facilitiesModal');
+          this.bindEvents();
+        },
+        bindEvents() {
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && this.isOpen()) this.closeModal();
+          });
+          this.modalEl.addEventListener('click', (e) => {
+            if (e.target === this.modalEl) this.closeModal();
+          });
+        },
+        isOpen() { return this.modalEl.getAttribute('data-open') === 'true'; },
+        openModal() {
+          this.previousFocus = document.activeElement;
+          this.renderFacilities();
+          this.modalEl.setAttribute('data-open', 'true');
+          const closeBtn = this.modalEl.querySelector('.modal-close');
+          if (closeBtn) closeBtn.focus();
+        },
+        closeModal() {
+          this.modalEl.setAttribute('data-open', 'false');
+          if (this.previousFocus) this.previousFocus.focus();
+        },
+        getStatus(facility) {
+          const now = new Date();
+          const currentDay = now.getDay();
+          const currentTime = now.getHours() * 60 + now.getMinutes();
+          for (const schedule of facility.hours) {
+            if (!schedule.days.includes(currentDay)) continue;
+            const [openH, openM] = schedule.open.split(':').map(Number);
+            const [closeH, closeM] = schedule.close.split(':').map(Number);
+            const openTime = openH * 60 + openM;
+            const closeTime = closeH * 60 + closeM;
+            if (currentTime >= openTime && currentTime < closeTime) {
+              if (closeTime - currentTime <= 30) return { status: 'closing-soon', text: `Closes at ${schedule.close}` };
+              return { status: 'open', text: `Open until ${schedule.close}` };
+            }
+          }
+          return { status: 'closed', text: this.getNextOpenTime(facility, now) };
+        },
+        getNextOpenTime(facility, now) {
+          const currentDay = now.getDay();
+          for (const schedule of facility.hours) {
+            if (!schedule.days.includes(currentDay)) continue;
+            const [openH, openM] = schedule.open.split(':').map(Number);
+            const currentTime = now.getHours() * 60 + now.getMinutes();
+            if (currentTime < openH * 60 + openM) return `Opens at ${schedule.open}`;
+          }
+          const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+          for (let i = 1; i <= 7; i++) {
+            const checkDay = (currentDay + i) % 7;
+            for (const schedule of facility.hours) {
+              if (schedule.days.includes(checkDay)) return `Opens ${dayNames[checkDay]} at ${schedule.open}`;
+            }
+          }
+          return 'Hours unavailable';
+        },
+        formatHours(facility) {
+          const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+          return facility.hours.map(s => {
+            const days = s.days.length === 7 ? 'Daily' : s.days.map(d => dayNames[d]).join(', ');
+            return `${days}: ${s.open} - ${s.close}`;
+          }).join(' | ');
+        },
+        renderFacilities() {
+          const body = document.getElementById('facilitiesModalBody');
+          body.innerHTML = this.data.map(facility => {
+            const { status, text } = this.getStatus(facility);
+            return `
+              <div class="facility-card" tabindex="0">
+                <div class="facility-icon"><i class="fa-solid ${facility.icon}" aria-hidden="true"></i></div>
+                <div class="facility-info">
+                  <div class="facility-name">${facility.name}</div>
+                  <div class="facility-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>${facility.location}</div>
+                  <div class="facility-description">${facility.description}</div>
+                  <div class="facility-hours"><i class="fa-regular fa-clock" aria-hidden="true"></i>${this.formatHours(facility)}</div>
+                </div>
+                <div class="facility-status facility-status--${status}"><span class="facility-status-dot"></span>${text}</div>
+              </div>
+            `;
+          }).join('');
+        }
+      };
+
+      // Events Service
+      const EventsService = {
+        data: EventsData,
+        modalEl: null,
+        previousFocus: null,
+        init() {
+          this.modalEl = document.getElementById('eventsModal');
+          this.bindEvents();
+        },
+        bindEvents() {
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && this.isOpen()) this.closeModal();
+          });
+          this.modalEl.addEventListener('click', (e) => {
+            if (e.target === this.modalEl) this.closeModal();
+          });
+        },
+        isOpen() { return this.modalEl.getAttribute('data-open') === 'true'; },
+        openModal() {
+          this.previousFocus = document.activeElement;
+          this.renderEvents();
+          this.modalEl.setAttribute('data-open', 'true');
+          const closeBtn = this.modalEl.querySelector('.modal-close');
+          if (closeBtn) closeBtn.focus();
+        },
+        closeModal() {
+          this.modalEl.setAttribute('data-open', 'false');
+          if (this.previousFocus) this.previousFocus.focus();
+        },
+        formatDate(dateStr) {
+          const date = new Date(dateStr + 'T00:00:00');
+          const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+          const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+          return { month: months[date.getMonth()], day: date.getDate(), weekday: days[date.getDay()] };
+        },
+        getUpcomingEvents() {
+          const now = new Date(); now.setHours(0, 0, 0, 0);
+          return this.data.filter(e => new Date(e.date + 'T00:00:00') >= now).sort((a, b) => new Date(a.date) - new Date(b.date));
+        },
+        renderEvents() {
+          const body = document.getElementById('eventsModalBody');
+          const events = this.getUpcomingEvents();
+          if (events.length === 0) {
+            body.innerHTML = '<div class="events-empty"><i class="fa-solid fa-calendar-xmark" aria-hidden="true"></i><p>No upcoming events at this time.</p></div>';
+            return;
+          }
+          body.innerHTML = events.map(event => {
+            const { month, day, weekday } = this.formatDate(event.date);
+            return `
+              <div class="event-card" tabindex="0">
+                <div class="event-date-badge">
+                  <span class="event-date-month">${month}</span>
+                  <span class="event-date-day">${day}</span>
+                  <span class="event-date-weekday">${weekday}</span>
+                </div>
+                <div class="event-info">
+                  <div class="event-title">${event.title}</div>
+                  <div class="event-meta">
+                    <span class="event-meta-item"><i class="fa-solid fa-clock" aria-hidden="true"></i>${event.time} - ${event.endTime}</span>
+                    <span class="event-meta-item"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>${event.location}</span>
+                  </div>
+                  <div class="event-description">${event.description}</div>
+                  <span class="event-price">${event.price}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      };
+
+      // Alarm Service
+      const AlarmService = {
+        storageKey: 'tcl-launcher-alarms',
+        alarms: [],
+        modalEl: null,
+        alertEl: null,
+        audioEl: null,
+        checkIntervalId: null,
+        editingAlarmId: null,
+        previousFocus: null,
+        init() {
+          this.modalEl = document.getElementById('alarmModal');
+          this.alertEl = document.getElementById('alarmAlertOverlay');
+          this.audioEl = document.getElementById('alarmSound');
+          this.loadAlarms();
+          this.bindEvents();
+          this.startChecker();
+        },
+        bindEvents() {
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+              if (this.alertEl.getAttribute('data-active') === 'true') this.dismissAlert();
+              else if (this.isModalOpen()) this.closeModal();
+            }
+          });
+          this.modalEl.addEventListener('click', (e) => {
+            if (e.target === this.modalEl) this.closeModal();
+          });
+        },
+        loadAlarms() {
+          try { const stored = localStorage.getItem(this.storageKey); this.alarms = stored ? JSON.parse(stored) : []; } catch (e) { this.alarms = []; }
+        },
+        saveAlarms() {
+          try { localStorage.setItem(this.storageKey, JSON.stringify(this.alarms)); } catch (e) { console.error('[AlarmService] Save failed:', e); }
+        },
+        addAlarm(alarm) {
+          const newAlarm = { id: Date.now().toString(), time: alarm.time, label: alarm.label || 'Alarm', enabled: true, repeat: alarm.repeat || [] };
+          this.alarms.push(newAlarm);
+          this.saveAlarms();
+          this.renderAlarms();
+          return newAlarm;
+        },
+        updateAlarm(id, updates) {
+          const index = this.alarms.findIndex(a => a.id === id);
+          if (index !== -1) { this.alarms[index] = { ...this.alarms[index], ...updates }; this.saveAlarms(); this.renderAlarms(); }
+        },
+        deleteAlarm(id) {
+          this.alarms = this.alarms.filter(a => a.id !== id);
+          this.saveAlarms();
+          this.renderAlarms();
+        },
+        toggleAlarm(id) {
+          const alarm = this.alarms.find(a => a.id === id);
+          if (alarm) { alarm.enabled = !alarm.enabled; this.saveAlarms(); this.renderAlarms(); }
+        },
+        startChecker() {
+          this.checkIntervalId = setInterval(() => this.checkAlarms(), 60000);
+          this.checkAlarms();
+        },
+        checkAlarms() {
+          const now = new Date();
+          const currentTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+          const currentDay = now.getDay();
+          for (const alarm of this.alarms) {
+            if (!alarm.enabled || alarm.time !== currentTime) continue;
+            if (alarm.repeat.length > 0 && !alarm.repeat.includes(currentDay)) continue;
+            if (alarm.lastFired === currentTime) continue;
+            alarm.lastFired = currentTime;
+            this.triggerAlert(alarm);
+            if (alarm.repeat.length === 0) alarm.enabled = false;
+            this.saveAlarms();
+            break;
+          }
+        },
+        triggerAlert(alarm) {
+          const [h, m] = alarm.time.split(':');
+          const hour = parseInt(h);
+          const period = hour >= 12 ? 'PM' : 'AM';
+          const displayHour = hour > 12 ? hour - 12 : (hour === 0 ? 12 : hour);
+          document.getElementById('alarmAlertTime').textContent = `${displayHour}:${m} ${period}`;
+          document.getElementById('alarmAlertLabel').textContent = alarm.label;
+          this.alertEl.setAttribute('data-active', 'true');
+          if (this.audioEl) { this.audioEl.currentTime = 0; this.audioEl.play().catch(e => console.warn('[AlarmService] Audio failed:', e)); }
+          const dismissBtn = this.alertEl.querySelector('.alarm-alert-dismiss');
+          if (dismissBtn) dismissBtn.focus();
+        },
+        dismissAlert() {
+          this.alertEl.setAttribute('data-active', 'false');
+          if (this.audioEl) { this.audioEl.pause(); this.audioEl.currentTime = 0; }
+          if (this.previousFocus) this.previousFocus.focus();
+        },
+        isModalOpen() { return this.modalEl.getAttribute('data-open') === 'true'; },
+        openModal() {
+          this.previousFocus = document.activeElement;
+          this.editingAlarmId = null;
+          this.renderAlarms();
+          this.modalEl.setAttribute('data-open', 'true');
+          const closeBtn = this.modalEl.querySelector('.modal-close');
+          if (closeBtn) closeBtn.focus();
+        },
+        closeModal() {
+          this.modalEl.setAttribute('data-open', 'false');
+          this.editingAlarmId = null;
+          if (this.previousFocus) this.previousFocus.focus();
+        },
+        showEditor(alarmId = null) { this.editingAlarmId = alarmId; this.renderAlarms(); },
+        cancelEdit() { this.editingAlarmId = null; this.renderAlarms(); },
+        saveFromEditor() {
+          const timeInput = document.getElementById('alarmTimeInput');
+          const labelInput = document.getElementById('alarmLabelInput');
+          if (!timeInput.value) return;
+          const repeat = Array.from(document.querySelectorAll('.alarm-repeat-day.active')).map(el => parseInt(el.dataset.day));
+          const alarmData = { time: timeInput.value, label: labelInput.value || 'Alarm', repeat };
+          if (this.editingAlarmId && this.editingAlarmId !== 'new') this.updateAlarm(this.editingAlarmId, alarmData);
+          else this.addAlarm(alarmData);
+          this.editingAlarmId = null;
+          this.renderAlarms();
+        },
+        toggleRepeatDay(dayEl) {
+          dayEl.classList.toggle('active');
+        },
+        formatTime12h(time24) {
+          const [h, m] = time24.split(':');
+          const hour = parseInt(h);
+          const period = hour >= 12 ? 'PM' : 'AM';
+          const displayHour = hour > 12 ? hour - 12 : (hour === 0 ? 12 : hour);
+          return { time: `${displayHour}:${m}`, period };
+        },
+        formatRepeatDays(days) {
+          if (days.length === 0) return 'Once';
+          if (days.length === 7) return 'Every day';
+          const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+          return days.map(d => dayNames[d]).join(', ');
+        },
+        renderAlarms() {
+          const body = document.getElementById('alarmModalBody');
+          const showEditor = this.editingAlarmId === 'new' || (this.editingAlarmId && this.alarms.find(a => a.id === this.editingAlarmId));
+          let editingAlarm = null;
+          if (this.editingAlarmId && this.editingAlarmId !== 'new') editingAlarm = this.alarms.find(a => a.id === this.editingAlarmId);
+          const dayNames = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+          const editorSection = showEditor ? `
+            <div class="alarm-editor">
+              <div class="alarm-editor-title">${editingAlarm ? 'Edit Alarm' : 'New Alarm'}</div>
+              <div class="alarm-form-row">
+                <div class="alarm-form-group">
+                  <label class="alarm-form-label" for="alarmTimeInput">Time</label>
+                  <input type="time" id="alarmTimeInput" class="alarm-form-input" value="${editingAlarm ? editingAlarm.time : '07:00'}">
+                </div>
+                <div class="alarm-form-group">
+                  <label class="alarm-form-label" for="alarmLabelInput">Label</label>
+                  <input type="text" id="alarmLabelInput" class="alarm-form-input" placeholder="Alarm" value="${editingAlarm ? editingAlarm.label : ''}">
+                </div>
+              </div>
+              <div class="alarm-form-group">
+                <label class="alarm-form-label">Repeat</label>
+                <div class="alarm-repeat-days">
+                  ${dayNames.map((name, i) => `<div class="alarm-repeat-day ${editingAlarm && editingAlarm.repeat.includes(i) ? 'active' : ''}" data-day="${i}" onclick="AlarmService.toggleRepeatDay(this)">${name}</div>`).join('')}
+                </div>
+              </div>
+              <div class="alarm-form-actions">
+                <button class="alarm-form-btn alarm-form-btn--cancel" onclick="AlarmService.cancelEdit()">Cancel</button>
+                <button class="alarm-form-btn alarm-form-btn--save" onclick="AlarmService.saveFromEditor()">Save</button>
+              </div>
+            </div>
+          ` : '';
+          const alarmsHtml = this.alarms.length === 0 && !showEditor ? `
+            <div class="alarm-empty"><i class="fa-solid fa-clock" aria-hidden="true"></i><p>No alarms set</p></div>
+          ` : this.alarms.map(alarm => {
+            const { time, period } = this.formatTime12h(alarm.time);
+            const repeatText = this.formatRepeatDays(alarm.repeat);
+            return `
+              <div class="alarm-item ${alarm.enabled ? '' : 'alarm-item--disabled'}" data-alarm-id="${alarm.id}">
+                <div class="alarm-time">${time}<span class="alarm-time-period">${period}</span></div>
+                <div class="alarm-info">
+                  <div class="alarm-label">${alarm.label}</div>
+                  <div class="alarm-days">${repeatText}</div>
+                </div>
+                <div class="alarm-actions">
+                  <button class="alarm-btn" aria-label="Edit alarm" onclick="AlarmService.showEditor('${alarm.id}')"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
+                  <button class="alarm-btn alarm-btn--delete" aria-label="Delete alarm" onclick="AlarmService.deleteAlarm('${alarm.id}')"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+                  <button class="alarm-toggle ${alarm.enabled ? 'alarm-toggle--on' : ''}" aria-label="${alarm.enabled ? 'Disable' : 'Enable'} alarm" onclick="AlarmService.toggleAlarm('${alarm.id}')"></button>
+                </div>
+              </div>
+            `;
+          }).join('');
+          const addBtnHtml = !showEditor ? `<button class="alarm-add-btn" onclick="AlarmService.showEditor('new')"><i class="fa-solid fa-plus" aria-hidden="true"></i>Add Alarm</button>` : '';
+          body.innerHTML = editorSection + `<div class="alarm-list">${alarmsHtml}</div>` + addBtnHtml;
+        }
+      };
+
+      // Initialize all services
+      WeatherService.init();
+      FacilitiesService.init();
+      EventsService.init();
+      AlarmService.init();
+    </script>
+  </body>
+</html>
+      /* App row: flex, centered, reduced gap, padding for edge space, horizontal scroll for overflow */
+      .apps-card { margin-top: 4px; }
+      .apps-grid {
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        align-items: flex-end;
+        gap: 28px;
+        padding: 0 32px;
+        overflow-x: auto;
+        overflow-y: visible;
+        width: 100%;
+        box-sizing: border-box;
+        scroll-snap-type: x mandatory;
+      }
+
+      .media-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 96px; height: 96px;
+        margin: 0 auto;
+        border-radius: 50%;
+        background: #22294f;
+        border: 1px solid rgba(255,255,255,0.08);
+        box-shadow: inset 0 -12px 24px rgba(0,0,0,0.35), 0 8px 20px rgba(0,0,0,0.25);
+        transition: transform .12s ease, box-shadow .2s ease, background .2s ease;
+        position: relative;
+        scroll-snap-align: center;
+        flex-shrink: 0;
+      }
+      .media-icon img { width: 48px; height: 48px; }
+      .media-icon:hover, .media-icon:focus-visible {
+        transform: translateY(-2px) scale(1.03);
+        box-shadow: inset 0 -12px 24px rgba(0,0,0,0.35), 0 10px 26px rgba(0,0,0,0.35), 0 0 0 3px rgba(79,140,255,.25);
+        outline: none;
+        background: #2a3264;
+        z-index: 1;
+      }
+
+      /* Inline label under each icon */
+      .app-label {
+        display: block;
+        margin-top: 8px;
+        text-align: center;
+        font-size: 14px;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
+      /* Footer */
+      footer {
+        padding: 0 0 28px;
+        color: var(--muted);
+      }
+      .footer-card {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 12px; padding: 14px 18px;
+        border-radius: var(--radius);
+        background: linear-gradient(145deg, var(--panel), var(--panel-2));
+        border: 1px solid rgba(255,255,255,0.06);
+        box-shadow: var(--shadow);
+        font-size: 14px;
+      }
+
+      /* Responsiveness */
+      @media (max-width: 680px) {
+        .header-card { grid-template-columns: 56px 1fr; }
+        .clock { grid-column: 1 / -1; text-align: left; }
+        .apps-grid { gap: 16px; padding: 0 8px; }
+        .media-icon { width: 90px; height: 90px; }
+      }
+
+      /* Remote/keyboard focus helpers */
+      .apps-grid a { outline: none; }
+      .apps-grid a:focus-visible { box-shadow: 0 0 0 3px rgba(79,140,255,.35); }
+
+      /* Optional: subtle entrance animation */
+      @keyframes fadeUp { from { opacity: 0; transform: translateY(10px);} to { opacity: 1; transform: translateY(0);} }
+      header, main, footer { animation: fadeUp .4s ease both; }
+      header { animation-delay: .05s } main { animation-delay: .12s } footer { animation-delay: .2s }
+    </style>
+  </head>
+  <body>
+    <header class="container">
+      <div class="header-card" role="banner">
+        <div class="hotel-logo" aria-label="Hotel Logo">HT</div>
+        <div class="hotel-meta">
+          <h1>Welcome to Your Hotel</h1>
+          <p>Enjoy seamless streaming and casting during your stay.</p>
+        </div>
+        <div class="clock" aria-live="polite">
+          <div class="time" id="clock-time">--:--</div>
+          <div class="date" id="clock-date">Loading date…</div>
+        </div>
+  </body>
+</html>
